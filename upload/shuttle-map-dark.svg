@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620">
+  <rect width="1180" height="620" fill="#07070F"/>
+  <rect x="36" y="36" width="1108" height="548" rx="24" fill="#0F0F1C" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/>
+  <text x="70" y="96" fill="#F0F0FF" font-family="Noto Sans TC,Arial" font-size="36" font-weight="900">接駁車上車與下車位置</text>
+  <text x="70" y="130" fill="#7070A0" font-family="Noto Sans TC,Arial" font-size="18">中央公園站 1 號出口 → 高雄流行音樂中心 → 海邊路下車處 → 駁二蓬萊港區</text>
+  <path d="M135 390 C250 292 390 302 520 245 C680 175 810 210 990 145" fill="none" stroke="#00D4FF" stroke-width="16" stroke-linecap="round"/>
+  <path d="M135 390 C250 292 390 302 520 245 C680 175 810 210 990 145" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="28" stroke-linecap="round"/>
+  <g font-family="Noto Sans TC,Arial" font-weight="800">
+    <circle cx="135" cy="390" r="42" fill="#FF2D78"/><text x="87" y="470" fill="#F0F0FF" font-size="22">中央公園站</text><text x="92" y="497" fill="#7070A0" font-size="16">1 號出口上車</text>
+    <circle cx="520" cy="245" r="42" fill="#9B4EDD"/><text x="462" y="325" fill="#F0F0FF" font-size="22">高流周邊</text><text x="453" y="352" fill="#7070A0" font-size="16">可轉接駁</text>
+    <circle cx="990" cy="145" r="42" fill="#22D3A0"/><text x="920" y="225" fill="#F0F0FF" font-size="22">海邊路下車</text><text x="910" y="252" fill="#7070A0" font-size="16">步行 3-5 分鐘</text>
+  </g>
+  <rect x="740" y="350" width="270" height="88" rx="14" fill="#131323" stroke="#F4B942" stroke-width="2"/>
+  <text x="766" y="386" fill="#F4B942" font-family="Noto Sans TC,Arial" font-size="22" font-weight="900">班距提醒</text>
+  <text x="766" y="420" fill="#F0F0FF" font-family="Noto Sans TC,Arial" font-size="18">尖峰加密，依官方公告為準</text>
+</svg>

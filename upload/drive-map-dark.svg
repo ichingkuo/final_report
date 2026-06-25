@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620">
+  <rect width="1180" height="620" fill="#07070F"/>
+  <rect x="36" y="36" width="1108" height="548" rx="24" fill="#0F0F1C" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/>
+  <text x="70" y="96" fill="#F0F0FF" font-family="Noto Sans TC,Arial" font-size="36" font-weight="900">自行開車停車指南</text>
+  <text x="70" y="130" fill="#7070A0" font-family="Noto Sans TC,Arial" font-size="18">蓬萊港區周邊停車點，建議提早抵達或改搭大眾運輸。</text>
+  <path d="M130 210 H1020" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="28" stroke-linecap="round"/>
+  <path d="M130 210 H1020" stroke="#3B82F6" stroke-width="8" stroke-linecap="round"/>
+  <path d="M300 145 V520" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="28" stroke-linecap="round"/>
+  <path d="M300 145 V520" stroke="#F4B942" stroke-width="8" stroke-linecap="round"/>
+  <path d="M150 390 H930" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="28" stroke-linecap="round"/>
+  <path d="M150 390 H930" stroke="#22D3A0" stroke-width="8" stroke-linecap="round"/>
+  <g font-family="Noto Sans TC,Arial" font-weight="900">
+    <rect x="430" y="265" width="210" height="110" rx="16" fill="#FF2D78"/><text x="486" y="315" fill="#fff" font-size="26">會場</text><text x="465" y="350" fill="#fff" font-size="20">蓬萊港區</text>
+    <circle cx="180" cy="320" r="42" fill="#00D4FF"/><text x="166" y="332" fill="#07070F" font-size="34">P</text><text x="105" y="405" fill="#F0F0FF" font-size="22">西側停車場</text>
+    <circle cx="720" cy="460" r="42" fill="#00D4FF"/><text x="706" y="472" fill="#07070F" font-size="34">P</text><text x="655" y="545" fill="#F0F0FF" font-size="22">蓬萊停車場</text>
+    <circle cx="930" cy="355" r="42" fill="#00D4FF"/><text x="916" y="367" fill="#07070F" font-size="34">P</text><text x="860" y="440" fill="#F0F0FF" font-size="22">東側停車場</text>
+  </g>
+</svg>

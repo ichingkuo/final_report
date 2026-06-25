@@ -1,0 +1,2953 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高屏祭總匯 — 音樂祭功能整合平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@300;400;500;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070F;--surface:#0F0F1C;--card:#131323;--card2:#1A1A2E;
+  --pink:#FF2D78;--pink2:#FF6BA8;--purple:#9B4EDD;--gold:#F4B942;--cyan:#00D4FF;--green:#22D3A0;
+  --text:#F0F0FF;--muted:#7070A0;--border:rgba(255,255,255,0.07);
+  --s0:#FF2D78;--s1:#00D4FF;--s2:#A855F7;--s3:#22C55E;--s4:#F97316;--s5:#3B82F6;
+  --radius:14px;--trans:all .25s cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+::selection{background:var(--pink);color:#fff}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--purple);border-radius:3px}
+
+/* ── AMBIENT BG ── */
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:drift 20s infinite alternate ease-in-out}
+.orb1{width:600px;height:600px;background:var(--pink);top:-200px;left:-200px;animation-delay:0s}
+.orb2{width:500px;height:500px;background:var(--purple);bottom:-150px;right:-100px;animation-delay:-7s}
+.orb3{width:350px;height:350px;background:var(--cyan);top:40%;left:60%;animation-delay:-13s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,30px) scale(1.1)}}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(7,7,15,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:.05em;background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:pointer}
+.nav-links{display:flex;gap:.2rem;flex-wrap:wrap}
+.nav-link{padding:.4rem .75rem;border-radius:8px;font-size:.82rem;font-weight:500;color:var(--muted);cursor:pointer;transition:var(--trans);white-space:nowrap}
+.nav-link:hover,.nav-link.active{color:var(--text);background:rgba(255,255,255,.07)}
+.nav-link.active{color:var(--pink)}
+.nav-right{display:flex;gap:.6rem;align-items:center}
+.cart-button{position:relative}
+.cart-count{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:999px;background:var(--pink);color:#fff;font-size:.65rem;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 .25rem}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1.1rem;border-radius:8px;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:var(--trans);font-family:inherit}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{border-color:var(--pink);color:var(--pink)}
+.btn-primary{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;box-shadow:0 4px 20px rgba(255,45,120,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 30px rgba(255,45,120,.45)}
+.btn-sm{padding:.35rem .75rem;font-size:.78rem}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#E07B00);color:#000;font-weight:700}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(244,185,66,.4)}
+.user-badge{display:flex;align-items:center;gap:.5rem;padding:.35rem .75rem;background:var(--card2);border-radius:8px;font-size:.82rem;cursor:pointer}
+.role-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+
+/* ── PAGES ── */
+.page{display:none;padding-top:64px;min-height:100vh;position:relative;z-index:1}
+.page.active{display:block}
+.page-header{padding:3rem 2rem 1.5rem;text-align:center}
+.page-header h1{font-family:'Bebas Neue',sans-serif;font-size:3rem;letter-spacing:.06em;line-height:1.1;margin-bottom:.5rem}
+.page-header p{color:var(--muted);font-size:1rem;max-width:500px;margin:0 auto}
+.container{max-width:1280px;margin:0 auto;padding:0 2rem 4rem}
+
+/* ── HOME ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(155,78,221,.15),transparent)}
+.hero-date{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,45,120,.1);border:1px solid rgba(255,45,120,.3);border-radius:999px;padding:.3rem 1rem;font-size:.82rem;color:var(--pink);letter-spacing:.1em;margin-bottom:1.5rem;font-family:'Space Mono',monospace}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,6.25rem);line-height:1.05;letter-spacing:.03em;margin:1.35rem 0 1rem;position:relative;z-index:3}
+.hero-title span{display:block}
+.hero-title .t1{position:relative;display:inline-block;background:linear-gradient(120deg,#fff 4%,#ffe66d 22%,#ff2d78 46%,#9b4edd 70%,#2de2e6 96%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;-webkit-text-stroke:1px rgba(255,255,255,.18);filter:drop-shadow(0 0 18px rgba(255,45,120,.58)) drop-shadow(0 14px 30px rgba(45,226,230,.22));transform:skew(-4deg) rotate(-1deg)}
+.hero-title .t1::after{content:'';position:absolute;inset:-.2em -.14em;z-index:-1;background:conic-gradient(from 8deg,rgba(255,230,109,.5),rgba(255,45,120,.12),rgba(45,226,230,.42),rgba(155,78,221,.16),rgba(255,230,109,.5));clip-path:polygon(50% 0,58% 27%,86% 10%,72% 38%,100% 45%,72% 55%,90% 88%,59% 70%,50% 100%,41% 70%,10% 88%,28% 55%,0 45%,28% 38%,14% 10%,42% 27%);opacity:.55;filter:blur(.5px)}
+.hero-sub{color:var(--muted);font-size:1.1rem;margin-bottom:2.5rem;max-width:480px}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:4rem}
+.festival-switcher{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem}
+.festival-choice{border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted);border-radius:10px;padding:.65rem 1.1rem;font-family:inherit;font-weight:800;cursor:pointer;transition:var(--trans)}
+.festival-choice.active,.festival-choice:hover{border-color:var(--pink);color:var(--text);background:rgba(255,45,120,.12)}
+.hero-stats{display:flex;gap:3rem;flex-wrap:wrap;justify-content:center}
+.stat{text-align:center}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--pink);letter-spacing:.05em}
+.stat-l{font-size:.78rem;color:var(--muted);letter-spacing:.08em}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;margin:3rem 0}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;cursor:pointer;transition:var(--trans);position:relative;overflow:hidden}
+.feature-card::before{content:'';position:absolute;inset:0;opacity:0;transition:var(--trans)}
+.feature-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.15)}
+.feature-card:hover::before{opacity:1}
+.feature-card:nth-child(1){--fc:var(--pink)}
+.feature-card:nth-child(2){--fc:var(--cyan)}
+.feature-card:nth-child(3){--fc:var(--purple)}
+.feature-card:nth-child(4){--fc:var(--gold)}
+.feature-card:nth-child(5){--fc:var(--green)}
+.feature-card:nth-child(6){--fc:#F97316}
+.feature-card::before{background:radial-gradient(ellipse at top left,rgba(var(--fc-rgb),.06),transparent)}
+.feature-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.25rem;background:rgba(255,255,255,.05);border:1px solid var(--border)}
+.feature-num{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--muted);letter-spacing:.1em;margin-bottom:.4rem}
+.feature-card h3{font-size:1.15rem;font-weight:700;margin-bottom:.5rem;color:var(--text)}
+.feature-card p{font-size:.85rem;color:var(--muted);line-height:1.7}
+.feature-arrow{position:absolute;top:1.5rem;right:1.5rem;color:var(--muted);font-size:1.1rem;transition:var(--trans)}
+.feature-card:hover .feature-arrow{color:var(--pink);transform:translate(3px,-3px)}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:.05em;margin-bottom:1.5rem}
+.divider{border:none;border-top:1px solid var(--border);margin:3rem 0}
+
+/* ── SCHEDULE ── */
+.schedule-wrapper{overflow-x:auto;padding:0 0 2rem}
+.schedule-grid{display:grid;min-width:1480px;position:relative}
+.schedule-header{display:grid;grid-template-columns:80px repeat(10,1fr);position:relative;z-index:10;background:rgba(7,7,15,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.sched-time-col{padding:.75rem .5rem;font-size:.75rem;color:var(--muted)}
+.stage-header{padding:.85rem .5rem;text-align:center;font-size:.8rem;font-weight:700;letter-spacing:.06em}
+.stage-header .stage-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.4rem}
+.schedule-body{display:grid;grid-template-columns:80px repeat(10,1fr);position:relative}
+.time-labels{display:flex;flex-direction:column}
+.time-label{font-size:.72rem;color:var(--muted);font-family:'Space Mono',monospace;padding-right:.5rem;display:flex;align-items:flex-start;padding-top:.3rem}
+.stage-col{position:relative;height:540px;border-right:1px solid var(--border)}
+.stage-col:last-child{border-right:none}
+.time-grid-line{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.04);pointer-events:none}
+.band-block{position:absolute;left:5px;right:5px;border-radius:8px;padding:.45rem .55rem;cursor:pointer;transition:var(--trans);border:2px solid transparent;overflow:hidden;font-size:.78rem;min-height:38px;z-index:2}
+.band-block:hover{filter:brightness(1.15);transform:scale(1.02)}
+.band-block.selected{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.band-block.conflict{opacity:.4;cursor:not-allowed}
+.band-block.readonly{cursor:default}
+.band-block.readonly:hover{filter:none;transform:none}
+.band-name{font-weight:700;line-height:1.2;font-size:.78rem}
+.band-time{font-size:.65rem;opacity:.8;font-family:'Space Mono',monospace;margin-top:.2rem}
+.band-badge{position:absolute;top:3px;right:4px;font-size:.62rem;opacity:.7}
+.schedule-legend{display:flex;gap:1.5rem;flex-wrap:wrap;padding:1rem 0;margin-bottom:1.5rem}
+.legend-item{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.my-schedule{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:2rem}
+.my-schedule h3{font-size:1rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+.selected-list{display:flex;flex-direction:column;gap:.5rem}
+.selected-item{display:flex;align-items:center;gap.75rem;padding:.6rem .85rem;background:var(--surface);border-radius:8px;font-size:.85rem;gap:.75rem}
+.selected-item .stage-pip{width:3px;height:30px;border-radius:2px;flex-shrink:0}
+.conflict-warn{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);border-radius:8px;padding:.75rem 1rem;font-size:.82rem;color:#F97316;margin-top:.75rem;display:none}
+.empty-state{text-align:center;padding:2rem;color:var(--muted);font-size:.9rem}
+.sched-toolbar{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin-bottom:1.5rem}
+.schedule-day-tabs{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.schedule-day-btn{border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:8px;padding:.55rem 1rem;font-family:inherit;font-weight:700;cursor:pointer;transition:var(--trans)}
+.schedule-day-btn.active,.schedule-day-btn:hover{border-color:var(--pink);color:var(--text);background:rgba(255,45,120,.12)}
+.favorites-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.favorite-empty{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;text-align:center;color:var(--muted)}
+.favorites-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+.favorite-stat{background:linear-gradient(135deg,rgba(255,45,120,.12),rgba(0,212,255,.08));border:1px solid var(--border);border-radius:12px;padding:1.2rem}
+.favorite-stat strong{display:block;font-size:1.8rem;color:var(--text);font-family:'Space Mono',monospace}
+.favorite-stat span{font-size:.78rem;color:var(--muted)}
+
+/* ── MERCH ── */
+.merch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.25rem}
+.merch-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:var(--trans)}
+.merch-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.15)}
+.merch-img{height:160px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--surface);position:relative}
+.merch-badge{position:absolute;top:.5rem;right:.5rem;background:rgba(255,45,120,.9);color:#fff;font-size:.65rem;font-weight:700;padding:.2rem .5rem;border-radius:999px}
+.merch-body{padding:1rem}
+.merch-name{font-weight:700;font-size:.95rem;margin-bottom:.25rem}
+.merch-price{color:var(--gold);font-family:'Space Mono',monospace;font-size:1.05rem;font-weight:700;margin-bottom:.75rem}
+.stock-bar-wrap{margin-bottom:.75rem}
+.stock-label{font-size:.72rem;color:var(--muted);margin-bottom:.3rem;display:flex;justify-content:space-between}
+.stock-bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.stock-fill{height:100%;border-radius:2px;transition:width .5s}
+.merch-tag{display:inline-block;font-size:.65rem;background:rgba(255,255,255,.06);border-radius:4px;padding:.15rem .4rem;color:var(--muted);margin-bottom:.75rem}
+.sale-countdown{font-size:.72rem;color:var(--pink);font-family:'Space Mono',monospace;margin-bottom:.5rem}
+
+/* ── TRANSPORT ── */
+.transport-tabs{display:flex;gap:.5rem;margin-bottom:2rem;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab-btn{padding:.6rem 1.2rem;font-size:.88rem;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);font-family:inherit;border-bottom:2px solid transparent;transition:var(--trans);margin-bottom:-1px}
+.tab-btn.active,.tab-btn:hover{color:var(--pink);border-bottom-color:var(--pink)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.route-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem}
+.route-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.route-title{font-weight:700;font-size:1rem;display:flex;align-items:center;gap:.6rem}
+.route-icon{font-size:1.3rem}
+.route-badge{font-size:.7rem;background:rgba(255,45,120,.15);color:var(--pink);padding:.2rem .6rem;border-radius:999px;font-weight:600}
+.route-stops{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.stop{background:var(--surface);border-radius:8px;padding:.35rem .7rem;font-size:.82rem;white-space:nowrap}
+.stop-arrow{color:var(--muted);font-size:.9rem}
+.route-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.route-table th{text-align:left;color:var(--muted);font-weight:600;padding:.5rem .75rem;border-bottom:1px solid var(--border)}
+.route-table td{padding:.5rem .75rem;border-bottom:1px solid rgba(255,255,255,.03)}
+.route-table tr:last-child td{border-bottom:none}
+.map-placeholder{background:var(--surface);border-radius:10px;height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;color:var(--muted);font-size:.85rem;border:1px dashed var(--border);margin-top:1rem}
+.map-placeholder span{font-size:2rem}
+
+/* ── HOTELS ── */
+.hotels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem}
+.hotel-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:var(--trans)}
+.hotel-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.15)}
+.hotel-img{height:150px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative}
+.hotel-km{position:absolute;bottom:.5rem;left:.5rem;background:rgba(0,0,0,.7);font-size:.7rem;padding:.2rem .5rem;border-radius:999px}
+.hotel-body{padding:1.25rem}
+.hotel-name{font-weight:700;font-size:1rem;margin-bottom:.3rem}
+.hotel-stars{color:var(--gold);letter-spacing:.1em;font-size:.85rem;margin-bottom:.5rem}
+.hotel-meta{display:flex;gap.75rem;font-size:.8rem;color:var(--muted);margin-bottom:.85rem;gap:.75rem}
+.hotel-price{font-family:'Space Mono',monospace;font-size:1.1rem;color:var(--gold);font-weight:700}
+.hotel-price small{font-size:.7rem;font-family:inherit;color:var(--muted);font-weight:400}
+.rooms-left{font-size:.75rem;color:var(--pink)}
+
+/* ── FOOD ── */
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
+.vendor-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:var(--trans)}
+.vendor-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.15)}
+.vendor-img{height:140px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:var(--surface);position:relative;flex-direction:column;gap:.3rem}
+.vendor-cover-art{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.14),transparent 34%),linear-gradient(135deg,#17172B,#0C1022 55%,#241429);position:absolute;inset:0}
+.vendor-cover-art::after{content:'';position:absolute;inset:12px;border:1px solid rgba(255,255,255,.12);border-radius:10px}
+.vendor-type{display:inline-block;font-size:.65rem;background:rgba(255,255,255,.06);border-radius:4px;padding:.15rem .4rem;color:var(--muted);margin-bottom:.75rem}
+.vendor-body{padding:1.1rem}
+.vendor-name{font-weight:700;font-size:.95rem;margin-bottom:.3rem}
+.stars-display{display:flex;align-items:center;gap:.4rem;margin-bottom:.4rem}
+.stars{color:var(--gold);font-size:.85rem;letter-spacing:.05em}
+.rating-count{font-size:.72rem;color:var(--muted)}
+.vendor-desc{font-size:.8rem;color:var(--muted);margin-bottom:.85rem;line-height:1.6}
+.review-section{border-top:1px solid var(--border);padding-top:1rem;margin-top:.5rem}
+.review-item{padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.8rem}
+.review-item:last-child{border-bottom:none}
+.review-header{display:flex;justify-content:space-between;margin-bottom:.2rem}
+.reviewer{font-weight:600;font-size:.78rem}
+.review-stars{color:var(--gold);font-size:.72rem}
+.review-text{color:var(--muted)}
+.star-selector{display:flex;gap:.3rem;font-size:1.4rem;cursor:pointer;margin-bottom:.5rem}
+.star-selector span{opacity:.3;transition:var(--trans)}
+.star-selector span.active,.star-selector span:hover{opacity:1}
+.write-review{background:var(--surface);border-radius:10px;padding:.85rem;margin-top:.75rem}
+.write-review h4{font-size:.85rem;font-weight:700;margin-bottom:.6rem}
+.review-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.82rem;padding:.5rem .75rem;font-family:inherit;resize:none;outline:none}
+.review-input:focus{border-color:var(--pink)}
+.shopper-upload{background:rgba(0,212,255,.05);border:1px dashed rgba(0,212,255,.3);border-radius:8px;padding:1rem;text-align:center;font-size:.8rem;color:var(--cyan);cursor:pointer;margin-top:.75rem;transition:var(--trans)}
+.shopper-upload:hover{background:rgba(0,212,255,.1)}
+
+/* ── FORUM ── */
+.forum-cats{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem}
+.cat-chip{padding:.4rem .9rem;border-radius:999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--muted);transition:var(--trans)}
+.cat-chip.active,.cat-chip:hover{border-color:var(--pink);color:var(--pink);background:rgba(255,45,120,.08)}
+.post-list{display:flex;flex-direction:column;gap:.75rem}
+.post-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;cursor:pointer;transition:var(--trans);display:flex;align-items:flex-start;gap:1rem}
+.post-item:hover{border-color:rgba(255,255,255,.15);transform:translateX(3px)}
+.post-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;flex-shrink:0}
+.post-main{flex:1;min-width:0}
+.post-title{font-weight:700;font-size:.92rem;margin-bottom:.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post-meta{font-size:.75rem;color:var(--muted);display:flex;gap:1rem}
+.post-cat-badge{font-size:.65rem;padding:.15rem .5rem;border-radius:999px;font-weight:600}
+.cat-carpool{background:rgba(0,212,255,.15);color:var(--cyan)}
+.cat-ticket{background:rgba(244,185,66,.15);color:var(--gold)}
+.cat-review{background:rgba(155,78,221,.15);color:var(--purple)}
+.cat-team{background:rgba(34,211,160,.15);color:var(--green)}
+.post-stats{display:flex;gap:1rem;font-size:.75rem;color:var(--muted);flex-shrink:0;align-items:center}
+.new-post-modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:1rem}
+.new-post-modal.show{display:flex}
+.modal-box{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:2rem;width:100%;max-width:560px;animation:slideUp .3s}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-box h2{font-size:1.2rem;font-weight:700;margin-bottom:1.25rem}
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.35rem;font-weight:600}
+.form-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.88rem;padding:.6rem .85rem;font-family:inherit;outline:none;transition:var(--trans)}
+.form-input:focus{border-color:var(--pink)}
+.form-select{appearance:none;cursor:pointer}
+.form-textarea{resize:vertical;min-height:100px}
+.modal-actions{display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.25rem}
+.post-detail{display:none}
+.post-detail.show{display:block}
+.post-full{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;margin-bottom:1.5rem}
+.post-full-title{font-size:1.35rem;font-weight:700;margin-bottom:.75rem}
+.post-full-meta{font-size:.8rem;color:var(--muted);margin-bottom:1.25rem;display:flex;gap:1.5rem}
+.post-full-body{font-size:.9rem;line-height:1.8;color:rgba(240,240,255,.85)}
+.comments-section h3{font-weight:700;font-size:1rem;margin-bottom:1rem}
+.comment-item{display:flex;gap.75rem;padding:.85rem 0;border-bottom:1px solid var(--border);gap:.75rem}
+.comment-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+.comment-body p{font-size:.85rem;color:rgba(240,240,255,.8);margin-top:.2rem}
+.comment-meta{font-size:.75rem;font-weight:600}
+
+/* ── LOGIN MODAL ── */
+.login-modal{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.8);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:1rem}
+.login-modal.show{display:flex}
+.login-box{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:2.5rem;width:100%;max-width:480px;animation:slideUp .3s;position:relative}
+.login-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.3rem}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.25rem}
+.login-box h2{font-size:1.3rem;font-weight:700;margin-bottom.5rem;margin-bottom:.5rem}
+.login-box p{font-size:.85rem;color:var(--muted);margin-bottom:1.75rem}
+.role-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.25rem}
+.role-opt{border:1px solid var(--border);border-radius:10px;padding:.75rem .5rem;text-align:center;cursor:pointer;transition:var(--trans);font-size:.78rem;font-weight:600;color:var(--muted)}
+.role-opt:hover,.role-opt.selected{border-color:var(--pink);color:var(--text);background:rgba(255,45,120,.08)}
+.role-opt .r-icon{font-size:1.4rem;display:block;margin-bottom:.3rem}
+.login-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media(max-width:560px){.login-profile-grid{grid-template-columns:1fr}}
+
+/* ── DASHBOARD ── */
+.dashboard-header{padding:2.5rem 2rem 0}
+.dashboard-welcome{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:.04em}
+.dashboard-role{font-size:.85rem;color:var(--muted);margin-bottom:2rem}
+.dashboard-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+.dash-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.dash-card-n{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--pink);letter-spacing:.05em}
+.dash-card-l{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+.admin-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.admin-table th{text-align:left;color:var(--muted);font-weight:600;padding:.65rem 1rem;border-bottom:1px solid var(--border)}
+.admin-table td{padding:.65rem 1rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.admin-table tr:hover td{background:rgba(255,255,255,.02)}
+.status-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;padding:.2rem .6rem;border-radius:999px}
+.status-ok{background:rgba(34,211,160,.15);color:var(--green)}
+.status-low{background:rgba(249,115,22,.15);color:#F97316}
+.status-sold{background:rgba(255,45,120,.15);color:var(--pink)}
+.qty-input{width:70px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:.3rem .5rem;font-size:.82rem;font-family:inherit}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;align-items:end}
+.admin-section{margin-top:2rem}
+.admin-mini-list{display:flex;flex-direction:column;gap:.55rem;margin-top:1rem}
+.admin-mini-row{display:grid;grid-template-columns:minmax(160px,1fr) minmax(90px,.5fr) auto;gap:.65rem;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.7rem}
+
+/* ── UTILS ── */
+.tag{display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;font-weight:600;letter-spacing:.06em;padding:.2rem .6rem;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}.nav-links{display:none}.hero-stats{gap:1.5rem}}
+.chip{display:inline-block;font-size:.7rem;padding:.2rem .6rem;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted)}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.flex-gap{display:flex;align-items:center;gap:.75rem}
+.mt1{margin-top:.5rem}.mt2{margin-top:1rem}.mt3{margin-top:1.5rem}.mt4{margin-top:2rem}
+.text-muted{color:var(--muted)}
+.text-pink{color:var(--pink)}
+.text-gold{color:var(--gold)}
+.text-sm{font-size:.82rem}
+.font-mono{font-family:'Space Mono',monospace}
+.fw7{font-weight:700}
+.notice{background:rgba(155,78,221,.1);border:1px solid rgba(155,78,221,.25);border-radius:10px;padding:.85rem 1.1rem;font-size:.85rem;color:rgba(240,240,255,.8);margin-bottom:1.5rem;display:flex;gap:.65rem;align-items:flex-start}
+.notice-icon{flex-shrink:0;font-size:1rem}
+.export-preview{background:var(--surface);border-radius:var(--radius);padding:1.5rem;margin-top:1.5rem;display:none}
+.export-preview.show{display:block}
+.schedule-canvas-wrap{background:#090912;border:1px solid var(--border);border-radius:12px;padding:1rem;max-width:860px;margin:0 auto}
+.schedule-role-note{display:none;margin-bottom:1rem}
+.schedule-role-note.show{display:flex}
+.cart-drawer{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:1.25rem;align-items:start}
+.cart-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.cart-line{display:grid;grid-template-columns:1fr auto auto auto;gap:.75rem;align-items:center;padding:.85rem 0;border-bottom:1px solid var(--border)}
+.cart-line:last-child{border-bottom:none}
+.cart-qty{display:flex;align-items:center;gap:.4rem}
+.icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.order-success{display:none;background:rgba(34,211,160,.1);border:1px solid rgba(34,211,160,.3);border-radius:var(--radius);padding:1rem;margin-top:1rem;color:rgba(240,240,255,.9)}
+.order-success.show{display:block}
+.map-img{width:100%;max-height:520px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:var(--surface);display:block;margin-top:1rem}
+.map-img.theme-map{filter:none;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 18px 60px rgba(0,0,0,.45)}
+.vendor-cover-art{width:100%;height:100%;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.9rem;background:
+  radial-gradient(circle at 25% 18%,rgba(255,45,120,.25),transparent 30%),
+  radial-gradient(circle at 82% 80%,rgba(0,212,255,.24),transparent 30%),
+  linear-gradient(135deg,#10101d,#1a1a2e)}
+.vendor-cover-art::after{content:'';position:absolute;inset:12px;border:1px solid rgba(255,255,255,.12);border-radius:12px}
+.map-caption{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+.hotel-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.review-actions{display:flex;align-items:center;gap:.5rem}
+.admin-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.favorite-btn{border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);border-radius:8px;padding:.35rem .65rem;font-family:inherit;font-size:.76rem;font-weight:700;cursor:pointer;transition:var(--trans)}
+.favorite-btn:hover,.favorite-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(244,185,66,.1)}
+.hotel-review-title{font-size:.78rem;color:var(--gold);font-weight:800;margin-bottom:.45rem}
+.vendor-photo{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.vendor-img.has-photo{background:#000}
+.shopper-preview{margin-top:.75rem;border-radius:10px;border:1px solid var(--border);max-height:220px;object-fit:cover;width:100%;display:none}
+@media(max-width:800px){.cart-drawer{grid-template-columns:1fr}.cart-line{grid-template-columns:1fr auto;gap:.5rem}.hotel-actions{justify-content:flex-start}}
+</style>
+</head>
+<body>
+
+<!-- AMBIENT -->
+<div class="ambient">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="goto('home')">高屏祭總匯</div>
+  <div class="nav-links">
+    <span class="nav-link" onclick="goto('schedule')">🎵 時刻表</span>
+    <span class="nav-link" onclick="goto('merch')">🛍 周邊商品</span>
+    <span class="nav-link" onclick="goto('transport')">🚌 交通資訊</span>
+    <span class="nav-link" onclick="goto('hotels')">🏨 飯店</span>
+    <span class="nav-link" onclick="goto('food')">🍜 美食市集</span>
+    <span class="nav-link" onclick="goto('forum')">💬 交流佈告欄</span>
+    <span class="nav-link" onclick="goto('favorites')">★ 收藏</span>
+    <span class="nav-link cart-button" onclick="goto('cart')">🛒 購物車<span class="cart-count" id="cart-count">0</span></span>
+  </div>
+  <div class="nav-right" id="nav-right">
+    <button class="btn btn-ghost btn-sm" onclick="showLogin('register')">註冊</button>
+    <button class="btn btn-primary btn-sm" onclick="showLogin('login')">登入</button>
+  </div>
+</nav>
+
+<!-- ══════════════ PAGE: HOME ══════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-date" id="hero-date">🎤 2027 高屏祭總匯 &nbsp;·&nbsp; 大港祭 03.20–03.21 / 台灣祭 04.03–04.05</div>
+    <h1 class="hero-title">
+      <span class="t1" id="hero-title-main">高屏祭總匯</span>
+    </h1>
+    <p class="hero-sub" id="hero-sub">音樂祭的狂歡，不該被瑣事打斷。<br>一站整合時刻表、周邊、交通、住宿、美食、社群。</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="goto('schedule')">🎵 查看完整時刻表</button>
+      <button class="btn btn-ghost" onclick="showLogin('login')">登入平台</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n">220+</div><div class="stat-l">BANDS / 兩祭表演</div></div>
+      <div class="stat"><div class="stat-n">15</div><div class="stat-l">STAGES / 舞台總覽</div></div>
+      <div class="stat"><div class="stat-n">20</div><div class="stat-l">VENDORS / 美食市集</div></div>
+      <div class="stat"><div class="stat-n">30</div><div class="stat-l">HOTELS / 高屏旅宿</div></div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="section-title">六大功能整合</div>
+    <div class="features-grid">
+      <div class="feature-card" onclick="goto('schedule')">
+        <div class="feature-num">FEATURE 01</div>
+        <div class="feature-icon">🎵</div>
+        <h3>專屬時刻表</h3>
+        <p>樂迷可勾選想聽的樂團，系統自動偵測衝堂，產出個人行程表並支援匯出圖片。</p>
+        <span class="feature-arrow">↗</span>
+      </div>
+      <div class="feature-card" onclick="goto('merch')">
+        <div class="feature-num">FEATURE 02</div>
+        <div class="feature-icon">🛍</div>
+        <h3>周邊商品查詢</h3>
+        <p>即時查詢官方周邊開賣時間、價格與剩餘數量，再也不用在現場排隊撲空。</p>
+        <span class="feature-arrow">↗</span>
+      </div>
+      <div class="feature-card" onclick="goto('transport')">
+        <div class="feature-num">FEATURE 03</div>
+        <div class="feature-icon">🚌</div>
+        <h3>交通資訊整合</h3>
+        <p>接駁車路線、上車地點地圖、大眾運輸到達路線，一頁搞定所有交通資訊。</p>
+        <span class="feature-arrow">↗</span>
+      </div>
+      <div class="feature-card" onclick="goto('hotels')">
+        <div class="feature-num">FEATURE 04</div>
+        <div class="feature-icon">🏨</div>
+        <h3>飯店資訊</h3>
+        <p>整合音樂祭周邊飯店，查詢剩餘房型、價格，一鍵連結飯店官網直接訂房。</p>
+        <span class="feature-arrow">↗</span>
+      </div>
+      <div class="feature-card" onclick="goto('food')">
+        <div class="feature-num">FEATURE 05</div>
+        <div class="feature-icon">🍜</div>
+        <h3>美食市集指南</h3>
+        <p>查看攤販評論與星級，店家可上傳菜單與成品照，告別逐一 Google 的痛苦。</p>
+        <span class="feature-arrow">↗</span>
+      </div>
+      <div class="feature-card" onclick="goto('forum')">
+        <div class="feature-num">FEATURE 06</div>
+        <div class="feature-icon">💬</div>
+        <h3>交流佈告欄</h3>
+        <p>內建論壇功能，發起共乘揪車、票券交換、心得討論、揪團找飯友，告別孤單狂歡。</p>
+        <span class="feature-arrow">↗</span>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="section-title">我們的動機</div>
+    <div class="notice" style="font-size:.9rem;line-height:1.8;padding:1.5rem">
+      <span class="notice-icon">🎸</span>
+      <div>
+        去年參加大港開唱，為了找停車位、確認接駁車、在社群揪人湊車，<strong>跳轉了 7 個頁面，手機還差點沒電。</strong><br>
+        演出時間在 A 網站、交通在 B 粉專、住宿要開 C App，限量周邊完售不知道，臨時換舞台沒通知。<br><br>
+        這讓我們決定做一個「懂樂迷需要什麼」的平台。
+      </div>
+    </div>
+    <div class="mt4">
+      <div class="section-title" style="font-size:1.5rem">角色權限</div>
+      <div style="display:flex;flex-direction:column;gap:.75rem;margin-top:1rem">
+        <div class="route-card" style="padding:1.1rem">
+          <div class="flex-gap fw7">🎧 User（樂迷）</div>
+          <p class="text-sm text-muted mt1">瀏覽所有資訊、查詢交通住宿美食、發文討論、揪團共乘</p>
+        </div>
+        <div class="route-card" style="padding:1.1rem">
+          <div class="flex-gap fw7">🏪 Shopper（店家）</div>
+          <p class="text-sm text-muted mt1">查看完整演出時刻表與美食評價，不提供個人排程功能</p>
+        </div>
+        <div class="route-card" style="padding:1.1rem">
+          <div class="flex-gap fw7">⚙️ Admin（管理員）</div>
+          <p class="text-sm text-muted mt1">管理平台資料；進入時刻表時僅能查看完整行程，不能建立個人排程</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: SCHEDULE ══════════════ -->
+<div id="page-schedule" class="page">
+  <div class="page-header">
+    <h1>🎵 完整時刻表</h1>
+    <p id="schedule-desc">樂迷可點選想聽的樂團，系統自動偵測衝堂，產出你的個人行程表</p>
+  </div>
+  <div class="container">
+    <div class="schedule-day-tabs" id="schedule-day-tabs">
+      <button class="schedule-day-btn active" onclick="switchScheduleDay('day1')">03/21 第一天</button>
+      <button class="schedule-day-btn" onclick="switchScheduleDay('day2')">03/22 第二天</button>
+    </div>
+    <div class="notice schedule-role-note" id="schedule-role-note"><span class="notice-icon">ℹ️</span><span>目前身分僅能查看完整行程表，不能加入或編輯個人行程。</span></div>
+    <div class="my-schedule">
+      <h3>
+        <span>我的行程 <span id="selected-count" style="color:var(--pink)">0</span> 個</span>
+        <div class="flex-gap">
+          <button class="btn btn-ghost btn-sm" onclick="clearSchedule()">清除</button>
+          <button class="btn btn-primary btn-sm" onclick="exportSchedule()">📸 匯出行程表</button>
+        </div>
+      </h3>
+      <div id="selected-list" class="selected-list">
+        <div class="empty-state">點選下方樂團加入行程</div>
+      </div>
+      <div class="conflict-warn" id="conflict-warn">⚠️ 注意：你有 <span id="conflict-count">0</span> 組時間衝突！請重新選擇</div>
+    </div>
+    <div class="export-preview" id="export-preview">
+      <div class="flex-between mb2" style="margin-bottom:1rem">
+        <strong>📸 行程預覽</strong>
+        <button class="btn btn-gold btn-sm" onclick="downloadSchedule()">下載圖片</button>
+      </div>
+      <div class="schedule-canvas-wrap"><canvas id="schedule-canvas" style="width:100%;border-radius:10px;background:var(--surface)"></canvas></div>
+    </div>
+    <div class="sched-toolbar">
+      <div class="schedule-legend" id="schedule-legend"></div>
+      <div style="margin-left:auto;font-size:.8rem;color:var(--muted)">點選樂團 → 加入行程</div>
+    </div>
+    <div class="schedule-wrapper">
+      <div class="schedule-grid">
+        <div class="schedule-header" id="schedule-header"></div>
+        <div class="schedule-body" id="schedule-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: MERCH ══════════════ -->
+<div id="page-merch" class="page">
+  <div class="page-header">
+    <h1>🛍 周邊商品查詢</h1>
+    <p>即時庫存、價格、開賣時間 — 限量商品不再撲空</p>
+  </div>
+  <div class="container">
+    <div class="notice">
+      <span class="notice-icon">⏰</span>
+      <span>周邊商品將於 <strong>03.20 10:00</strong> 開放現場選購，線上預訂通道將提前 48 小時開放。庫存即時更新。</span>
+    </div>
+    <div id="merch-grid" class="merch-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: FAVORITES ══════════════ -->
+<div id="page-favorites" class="page">
+  <div class="page-header">
+    <h1>★ 我的收藏</h1>
+    <p>集中查看你收藏的周邊商品與鹽埕住宿</p>
+  </div>
+  <div class="container">
+    <div id="favorites-summary" class="favorites-summary"></div>
+    <div class="section-title" style="font-size:1.5rem">收藏周邊</div>
+    <div id="favorite-merch-grid" class="favorites-grid"></div>
+    <div class="section-title" style="font-size:1.5rem;margin-top:2rem">收藏飯店</div>
+    <div id="favorite-hotel-grid" class="favorites-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: CART ══════════════ -->
+<div id="page-cart" class="page">
+  <div class="page-header">
+    <h1>🛒 購物車</h1>
+    <p>確認要購買的周邊商品，成立訂單後可下載訂單 PDF</p>
+  </div>
+  <div class="container">
+    <div class="cart-drawer">
+      <div class="cart-panel">
+        <div class="flex-between" style="margin-bottom:1rem">
+          <strong>商品清單</strong>
+          <button class="btn btn-ghost btn-sm" onclick="goto('merch')">繼續選購</button>
+        </div>
+        <div id="cart-items"></div>
+      </div>
+      <div class="cart-panel">
+        <strong>訂單確認</strong>
+        <div id="cart-summary" class="mt2"></div>
+        <div class="form-group mt2">
+          <label class="form-label">收件/購買者姓名</label>
+          <input class="form-input" id="checkout-name" placeholder="請輸入姓名">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="checkoutCart()">確定商品並成立訂單</button>
+        <div class="order-success" id="order-success"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: TRANSPORT ══════════════ -->
+<div id="page-transport" class="page">
+  <div class="page-header">
+    <h1>🚌 交通資訊</h1>
+    <p>接駁車路線、大眾運輸、自行開車 — 全部整合在這裡</p>
+  </div>
+  <div class="container">
+    <div class="transport-tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'tab-shuttle')">🚌 接駁車</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-transit')">🚇 大眾運輸</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-drive')">🚗 自行開車</button>
+    </div>
+    <div id="tab-shuttle" class="tab-panel active">
+      <div class="notice"><span class="notice-icon">ℹ️</span><span>參考 2026 大港開唱動線，接駁車以 <strong>高雄流行音樂中心 ↔ 駁二蓬萊港區</strong> 為主；2027 正式班表公布後可再替換。</span></div>
+      <div class="route-card">
+        <div class="route-header">
+          <div class="route-title"><span class="route-icon">🚌</span> 中央公園站 1 號出口 → 海音館 → 會場</div>
+          <span class="route-badge">尖峰加密班次</span>
+        </div>
+        <div class="route-stops">
+          <span class="stop">中央公園站 1 號出口</span><span class="stop-arrow">→</span>
+          <span class="stop">海音館下車處</span><span class="stop-arrow">→</span>
+          <span class="stop">步行 3–5 分鐘至會場</span>
+        </div>
+        <table class="route-table">
+          <tr><th>上車位置</th><th>下車位置</th><th>建議抵達</th><th>備註</th></tr>
+          <tr><td>中央公園站 1 號出口外</td><td>海邊路臨停區</td><td>開演前 60–90 分</td><td>依現場人潮滾動調整</td></tr>
+        </table>
+        <img class="map-img theme-map" id="map-shuttle" src="圖十.jpg" alt="接駁車乘車與下車地點圖">
+        <div class="map-caption">深色版接駁車上車/下車位置示意圖。</div>
+      </div>
+      <div class="route-card">
+        <div class="route-header">
+          <div class="route-title"><span class="route-icon">🚌</span> 屏東台灣祭接駁車 / 台灣好行轉乘</div>
+          <span class="route-badge">墾丁大灣</span>
+        </div>
+        <div class="route-stops">
+          <span class="stop">高鐵左營站 / 高雄市區</span><span class="stop-arrow">→</span>
+          <span class="stop">墾丁牌樓站</span><span class="stop-arrow">→</span>
+          <span class="stop">步行至大灣活動區</span>
+        </div>
+        <table class="route-table">
+          <tr><th>路線</th><th>下車點</th><th>提醒</th></tr>
+          <tr><td>9189 墾丁快線、9117B 墾丁機場快線</td><td>墾丁牌樓站</td><td>活動期間請以官方與客運公告班次為準</td></tr>
+        </table>
+        <img class="map-img theme-map" id="map-taiwan-shuttle" src="圖十四.png" alt="屏東台灣祭接駁車與轉乘資訊圖">
+        <div class="map-caption">深色版台灣祭接駁車與轉乘資訊圖。</div>
+      </div>
+      <div class="route-card">
+        <div class="route-header">
+          <div class="route-title"><span class="route-icon">🚌</span> 高流 → 蓬萊港區接駁</div>
+          <span class="route-badge">手環持有者優先</span>
+        </div>
+        <div class="route-stops">
+          <span class="stop">高雄流行音樂中心周邊</span><span class="stop-arrow">→</span>
+          <span class="stop">駁二蓬萊港區</span>
+        </div>
+        <table class="route-table">
+          <tr><th>去程</th><th>回程</th><th>車程</th><th>提醒</th></tr>
+          <tr><td>中午前後起陸續發車</td><td>散場後加開</td><td>約 8–12 分</td><td>以官方公告為準</td></tr>
+        </table>
+      </div>
+    </div>
+    <div id="tab-transit" class="tab-panel">
+      <div class="route-card">
+        <div class="route-title" style="margin-bottom:1rem"><span class="route-icon">🚇</span> 高雄捷運</div>
+        <p class="text-sm text-muted" style="margin-bottom:1rem">搭乘捷運至 <strong>鹽埕埔站 O2</strong> 1 號出口，沿大勇路步行約 5 分鐘可到駁二；也可搭輕軌至 C12 駁二大義站或 C13 駁二蓬萊站。</p>
+        <table class="route-table">
+          <tr><th>出發地</th><th>路線</th><th>換乘</th><th>時間</th></tr>
+          <tr><td>高鐵左營站</td><td>紅線至美麗島</td><td>轉橘線至鹽埕埔</td><td>約 25–30 分</td></tr>
+          <tr><td>高雄車站</td><td>紅線至美麗島</td><td>轉橘線至鹽埕埔</td><td>約 15–20 分</td></tr>
+          <tr><td>西子灣 / 哈瑪星</td><td>橘線或輕軌</td><td>步行銜接會場</td><td>約 10–15 分</td></tr>
+        </table>
+        <img class="map-img theme-map" id="map-transit" src="圖十二.jpg" alt="高雄捷運與輕軌到會場路線圖">
+        <div class="map-caption">深色版捷運、輕軌站點與音樂祭位置示意圖。</div>
+      </div>
+      <div class="route-card">
+        <div class="route-title" style="margin-bottom:1rem"><span class="route-icon">🚂</span> 台鐵 / 高鐵</div>
+        <p class="text-sm text-muted" style="margin-bottom:1rem">高鐵左營站與台鐵高雄車站皆可直接轉乘高雄捷運紅線，再於美麗島轉橘線至鹽埕埔。</p>
+        <table class="route-table">
+          <tr><th>出發地</th><th>到達站</th><th>車程</th></tr>
+          <tr><td>台北（高鐵）</td><td>左營</td><td>約 1.5 小時</td></tr>
+          <tr><td>台中（高鐵）</td><td>左營</td><td>約 45 分</td></tr>
+          <tr><td>台南（台鐵）</td><td>高雄</td><td>約 30–40 分</td></tr>
+        </table>
+      </div>
+    </div>
+    <div id="tab-drive" class="tab-panel">
+      <div class="route-card">
+        <div class="route-title" style="margin-bottom:.75rem"><span class="route-icon">🚗</span> 停車資訊</div>
+        <div class="notice" style="margin-bottom:1rem"><span class="notice-icon">⚠️</span><span>現場停車位有限，強烈建議搭乘接駁車或大眾運輸前往。</span></div>
+        <table class="route-table">
+          <tr><th>停車場</th><th>距離</th><th>費用</th><th>容量</th></tr>
+          <tr><td>大義公園地下停車場</td><td>步行約 3–5 分</td><td>依現場公告</td><td>距離最近，尖峰易滿</td></tr>
+          <tr><td>公園二路周邊停車場</td><td>步行約 6–10 分</td><td>依現場公告</td><td>適合提早入場</td></tr>
+          <tr><td>高雄流行音樂中心周邊</td><td>步行約 10–15 分</td><td>依現場公告</td><td>可銜接接駁或步行</td></tr>
+        </table>
+        <img class="map-img theme-map" id="map-drive" src="圖十一.jpg" alt="會場與停車場詳細位置圖">
+        <div class="map-caption">深色版會場與停車場詳細位置示意圖。</div>
+      </div>
+      <div class="route-card">
+        <div class="route-title" style="margin-bottom:.75rem"><span class="route-icon">🚗</span> 屏東台灣祭停車資訊</div>
+        <div class="notice" style="margin-bottom:1rem"><span class="notice-icon">⚠️</span><span>墾丁活動期間車流量大，建議提早抵達或優先使用客運/接駁。</span></div>
+        <table class="route-table">
+          <tr><th>區域</th><th>內容</th><th>提醒</th></tr>
+          <tr><td>墾丁大街周邊</td><td>大尖山停車場、墾丁臨時停車場與大灣路周邊停車區</td><td>容量依現場公告與管制調整</td></tr>
+        </table>
+        <img class="map-img theme-map" id="map-taiwan-drive" src="圖十三.jpg" alt="屏東台灣祭停車場配置圖">
+        <div class="map-caption">深色版台灣祭停車場配置圖。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: HOTELS ══════════════ -->
+<div id="page-hotels" class="page">
+  <div class="page-header">
+    <h1>🏨 飯店資訊</h1>
+    <p>音樂祭周邊合作飯店，即時房型與價格查詢</p>
+  </div>
+  <div class="container">
+    <div class="flex-gap mt2 hotel-filter-city" style="margin-bottom:.75rem;flex-wrap:wrap">
+      <span class="text-sm text-muted">縣市</span>
+      <button class="cat-chip active" onclick="filterHotels(this,'city','all')">全部</button>
+      <button class="cat-chip" onclick="filterHotels(this,'city','kaohsiung')">高雄</button>
+      <button class="cat-chip" onclick="filterHotels(this,'city','pingtung')">屏東</button>
+    </div>
+    <div class="flex-gap mt2 hotel-filter-tier" style="margin-bottom:1.5rem;flex-wrap:wrap">
+      <span class="text-sm text-muted">價位</span>
+      <button class="cat-chip active" onclick="filterHotels(this,'tier','all')">全部</button>
+      <button class="cat-chip" onclick="filterHotels(this,'tier','luxury')">高價</button>
+      <button class="cat-chip" onclick="filterHotels(this,'tier','mid')">中價位</button>
+      <button class="cat-chip" onclick="filterHotels(this,'tier','budget')">經濟</button>
+    </div>
+    <div id="hotels-grid" class="hotels-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: FOOD ══════════════ -->
+<div id="page-food" class="page">
+  <div class="page-header">
+    <h1>🍜 美食市集指南</h1>
+    <p>查看攤販評論、評分，告別逐一 Google 的痛苦</p>
+  </div>
+  <div class="container">
+    <div id="food-grid" class="food-grid"></div>
+    <div id="shopper-panel" style="display:none">
+      <hr class="divider">
+      <div class="section-title" style="font-size:1.5rem">📷 管理我的攤位</div>
+      <div class="notice"><span class="notice-icon">🏪</span><span>你以店家身分登入，可編輯攤位資訊、上傳菜單與成品照。</span></div>
+      <div class="route-card">
+        <div class="fw7" style="margin-bottom:.75rem">更新攤位資訊</div>
+        <div class="form-group"><label class="form-label">攤位名稱</label><input class="form-input" id="shopper-vendor-name" placeholder="輸入攤位名稱"></div>
+        <div class="form-group"><label class="form-label">食物類型</label><input class="form-input" id="shopper-vendor-type" placeholder="例如：台式小吃、飲品甜點"></div>
+        <div class="form-group"><label class="form-label">簡介</label><textarea class="form-input form-textarea" id="shopper-vendor-desc" style="min-height:60px" placeholder="輸入攤位介紹"></textarea></div>
+        <div class="form-group">
+          <label class="form-label">選擇要更新的攤位</label>
+          <select class="form-input form-select" id="shopper-vendor-select">
+            <option value="1">阿嬤的臭豆腐</option>
+            <option value="2">文青鬆餅屋</option>
+            <option value="3">黑熊滷味</option>
+            <option value="4">山海亭</option>
+            <option value="5">泰泰泰</option>
+            <option value="6">洋溢檸檬愛玉</option>
+          </select>
+        </div>
+        <label class="shopper-upload" for="shopper-photo-input">📷 上傳菜單 / 成品照（點擊選取）</label>
+        <input id="shopper-photo-input" type="file" accept="image/*" style="display:none" onchange="handleVendorPhotoUpload(event)">
+        <img id="shopper-photo-preview" class="shopper-preview" alt="攤位照片預覽">
+        <button class="btn btn-primary mt2" style="margin-top:.75rem" onclick="saveShopperVendorInfo()">儲存更新</button>
+        <div id="shopper-save-status" class="hint" style="margin-top:.6rem"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: FORUM ══════════════ -->
+<div id="page-forum" class="page">
+  <div class="page-header">
+    <h1>💬 交流佈告欄</h1>
+    <p>共乘揪車・票券交換・心得討論・揪團找飯友</p>
+  </div>
+  <div class="container">
+    <div class="flex-between" style="margin-bottom:1.5rem">
+      <div class="forum-cats">
+        <span class="cat-chip active" onclick="filterForum(this,'all')">全部</span>
+        <span class="cat-chip" onclick="filterForum(this,'carpool')">🚗 共乘揪車</span>
+        <span class="cat-chip" onclick="filterForum(this,'ticket')">🎫 票券交換</span>
+        <span class="cat-chip" onclick="filterForum(this,'review')">⭐ 心得討論</span>
+        <span class="cat-chip" onclick="filterForum(this,'team')">🤝 揪團找飯友</span>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNewPost()">✏️ 發文</button>
+    </div>
+    <div id="forum-list" class="post-list"></div>
+    <div id="post-detail" class="post-detail"></div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: DASHBOARD ══════════════ -->
+<div id="page-dashboard" class="page">
+  <div class="dashboard-header container">
+    <div class="dashboard-welcome" id="dash-welcome">歡迎回來</div>
+    <div class="dashboard-role" id="dash-role"></div>
+    <div class="dashboard-cards" id="dash-cards"></div>
+    <div id="dash-content"></div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: NEW POST ══════════════ -->
+<div class="new-post-modal" id="modal-post">
+  <div class="modal-box">
+    <h2>✏️ 發表新文章</h2>
+    <div class="form-group">
+      <label class="form-label">分類</label>
+      <select class="form-input form-select" id="post-cat">
+        <option value="carpool">🚗 共乘揪車</option>
+        <option value="ticket">🎫 票券交換</option>
+        <option value="review">⭐ 心得討論</option>
+        <option value="team">🤝 揪團找飯友</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">標題</label>
+      <input class="form-input" id="post-title" placeholder="請輸入標題">
+    </div>
+    <div class="form-group">
+      <label class="form-label">內容</label>
+      <textarea class="form-input form-textarea" id="post-body" placeholder="分享你的想法..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-post')">取消</button>
+      <button class="btn btn-primary" onclick="submitPost()">發表</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: LOGIN ══════════════ -->
+<div class="login-modal" id="modal-login">
+  <div class="login-box">
+    <button class="login-close" onclick="closeModal('modal-login')">✕</button>
+    <div class="login-logo">高屏祭總匯</div>
+    <h2 id="login-title">登入帳號</h2>
+    <p id="login-desc">選擇角色並輸入帳號密碼</p>
+    <div class="role-selector">
+      <div class="role-opt selected" onclick="selectRole(this,'user')">
+        <span class="r-icon">🎧</span>User<br><span style="font-weight:400;color:var(--muted)">樂迷</span>
+      </div>
+      <div class="role-opt" onclick="selectRole(this,'shopper')">
+        <span class="r-icon">🏪</span>Shopper<br><span style="font-weight:400;color:var(--muted)">店家</span>
+      </div>
+      <div class="role-opt" onclick="selectRole(this,'admin')">
+        <span class="r-icon">⚙️</span>Admin<br><span style="font-weight:400;color:var(--muted)">管理員</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">帳號</label>
+      <input class="form-input" id="login-user" placeholder="輸入帳號">
+    </div>
+    <div class="login-profile-grid" id="profile-extra-group">
+      <div class="form-group">
+        <label class="form-label">性別</label>
+        <select class="form-input form-select" id="login-gender">
+          <option value="">請選擇</option>
+          <option value="male">男</option>
+          <option value="female">女</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">年齡</label>
+        <select class="form-input form-select" id="login-age">
+          <option value="">請選擇</option>
+          <option value="under18">18以下</option>
+          <option value="18-25">18～25</option>
+          <option value="26-30">26～30</option>
+          <option value="31-35">31～35</option>
+          <option value="36-40">36～40</option>
+          <option value="41-65">41～65</option>
+          <option value="66-99">66～99</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">密碼</label>
+      <input class="form-input" type="password" id="login-pass" placeholder="輸入密碼">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem" onclick="doLogin()">登入</button>
+  </div>
+</div>
+
+<script>
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DATA
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+const MEGAPORT_STAGES = [
+  { name:'南霸天', color:'#8CC63E' },
+  { name:'海龍王', color:'#8E7CC3' },
+  { name:'女神龍', color:'#FF3FA4' },
+  { name:'海波浪', color:'#38BDEB' },
+  { name:'卡魔麥', color:'#F26D6D' },
+  { name:'出頭天', color:'#FFB800' },
+  { name:'大雄丸', color:'#E82020' },
+  { name:'藍寶石', color:'#0069B4' },
+  { name:'青春夢', color:'#F59B68' },
+  { name:'小港祭', color:'#B39163' },
+];
+
+// startMin / endMin = minutes from 12:00. Data follows the two schedule images supplied by the user.
+const MEGAPORT_SCHEDULE_DAYS = {
+  day1:{
+    label:'03/21 第一天',
+    bands:[
+      {id:'d1-1',name:'梅子樂團',stage:0,startMin:40,endMin:70,note:'TW'},
+      {id:'d1-2',name:'The Birthday',stage:0,startMin:130,endMin:170,note:'JP'},
+      {id:'d1-3',name:'Aooo',stage:0,startMin:240,endMin:270,note:'JP'},
+      {id:'d1-4',name:'滅火器',stage:0,startMin:330,endMin:360,note:'TW'},
+      {id:'d1-5',name:'milet',stage:0,startMin:440,endMin:470,note:'JP'},
+      {id:'d1-6',name:'血肉果汁機 ft. 陳玉勳',stage:0,startMin:550,endMin:590,note:'TW'},
+      {id:'d1-7',name:'NEE',stage:1,startMin:70,endMin:110,note:'JP'},
+      {id:'d1-8',name:'jo0ji',stage:1,startMin:170,endMin:200,note:'JP'},
+      {id:'d1-9',name:'黑豹人肉旗專卜西',stage:1,startMin:240,endMin:270,note:'TW'},
+      {id:'d1-10',name:'AVRALIZE',stage:1,startMin:320,endMin:350,note:'DE'},
+      {id:'d1-11',name:'無妄合作社',stage:1,startMin:410,endMin:450,note:'TW'},
+      {id:'d1-12',name:'Kaarija',stage:1,startMin:500,endMin:540,note:'FI'},
+      {id:'d1-13',name:'海豚刑警',stage:2,startMin:50,endMin:90,note:'TW'},
+      {id:'d1-14',name:'漂流出口',stage:2,startMin:120,endMin:160,note:'TW'},
+      {id:'d1-15',name:'南瓜妮歌迷俱樂部',stage:2,startMin:190,endMin:220,note:'TW'},
+      {id:'d1-16',name:'the band apart',stage:2,startMin:280,endMin:310,note:'JP'},
+      {id:'d1-17',name:'same same but different',stage:2,startMin:370,endMin:400,note:'TW'},
+      {id:'d1-18',name:'李竺芯 ft. 姚以緹・黃',stage:2,startMin:460,endMin:490,note:'TW'},
+      {id:'d1-19',name:'謝金燕',stage:2,startMin:550,endMin:580,note:'TW'},
+      {id:'d1-20',name:'倒車入庫',stage:3,startMin:70,endMin:100,note:'TW'},
+      {id:'d1-21',name:'DSPS',stage:3,startMin:160,endMin:190,note:'TW'},
+      {id:'d1-22',name:'Yokkorio',stage:3,startMin:240,endMin:270,note:'TW'},
+      {id:'d1-23',name:'Mong Tong x XTRUX',stage:3,startMin:300,endMin:330,note:'TW'},
+      {id:'d1-24',name:'體熊專科 Major in Body Bear',stage:3,startMin:410,endMin:440,note:'TW'},
+      {id:'d1-25',name:'宅邦聯隊 OTAKUN 學園祭',stage:3,startMin:530,endMin:580,note:'TW'},
+      {id:'d1-26',name:'COLD DEW',stage:4,startMin:70,endMin:110,note:'TW'},
+      {id:'d1-27',name:'Yappy',stage:4,startMin:180,endMin:210,note:'TW'},
+      {id:'d1-28',name:'馬克',stage:4,startMin:280,endMin:320,note:'TW'},
+      {id:'d1-29',name:'PISCO',stage:4,startMin:380,endMin:410,note:'TW'},
+      {id:'d1-30',name:'Manic Sheep',stage:4,startMin:480,endMin:510,note:'TW'},
+      {id:'d1-31',name:"MoonD'shake",stage:5,startMin:110,endMin:140,note:'TW'},
+      {id:'d1-32',name:'LAWA ft. Angie安吉',stage:5,startMin:180,endMin:210,note:'TW'},
+      {id:'d1-33',name:'愛愛 ft. 突破',stage:5,startMin:270,endMin:300,note:'TW'},
+      {id:'d1-34',name:'陳以恆',stage:5,startMin:350,endMin:380,note:'TW'},
+      {id:'d1-35',name:'宮下你守法派對的心婦',stage:6,startMin:70,endMin:110,note:'TW'},
+      {id:'d1-36',name:'何沙昊 陳冠婷',stage:6,startMin:100,endMin:130,note:'TW'},
+      {id:'d1-37',name:'迷光陷入場',stage:6,startMin:180,endMin:220,note:'TW'},
+      {id:'d1-38',name:'你也很漂亮',stage:6,startMin:310,endMin:340,note:'TW'},
+      {id:'d1-39',name:'曾國宏 許正泰',stage:6,startMin:340,endMin:380,note:'TW'},
+      {id:'d1-40',name:'黃雨晴',stage:7,startMin:130,endMin:160,note:'TW'},
+      {id:'d1-41',name:'昭霖 & 甜約翰',stage:7,startMin:210,endMin:240,note:'TW'},
+      {id:'d1-42',name:'BBFFMF',stage:7,startMin:290,endMin:320,note:'TW'},
+      {id:'d1-43',name:'美惠本人 ft. 異鄉人',stage:7,startMin:370,endMin:400,note:'TW'},
+      {id:'d1-44',name:'大象體操',stage:7,startMin:440,endMin:470,note:'TW'},
+      {id:'d1-45',name:'扶搖攻敵',stage:8,startMin:90,endMin:120,note:'TW'},
+      {id:'d1-46',name:'怕崎拉',stage:8,startMin:170,endMin:200,note:'TW'},
+      {id:'d1-47',name:'MOTIF HIVE',stage:8,startMin:250,endMin:280,note:'TW'},
+      {id:'d1-48',name:'農樂堂',stage:8,startMin:330,endMin:360,note:'TW'},
+      {id:'d1-49',name:'梅心自在所',stage:8,startMin:410,endMin:450,note:'TW'},
+      {id:'d1-50',name:'DJ N.OERS',stage:9,startMin:200,endMin:240,note:'DJ'},
+      {id:'d1-51',name:'DJ GAN3DA',stage:9,startMin:280,endMin:330,note:'DJ'},
+      {id:'d1-52',name:'DJ GTER',stage:9,startMin:350,endMin:410,note:'DJ'},
+      {id:'d1-53',name:'DJ YU',stage:9,startMin:410,endMin:480,note:'DJ'},
+      {id:'d1-54',name:'DJ DININD',stage:9,startMin:500,endMin:540,note:'DJ'},
+    ]
+  },
+  day2:{
+    label:'03/22 第二天',
+    bands:[
+      {id:'d2-1',name:'結束バンド',stage:0,startMin:40,endMin:70,note:'JP'},
+      {id:'d2-2',name:'芒果醬',stage:0,startMin:130,endMin:160,note:'TW'},
+      {id:'d2-3',name:'康士坦的變化球',stage:0,startMin:240,endMin:270,note:'TW'},
+      {id:'d2-4',name:'怕胖團 ft. 龐韋良',stage:0,startMin:330,endMin:360,note:'TW'},
+      {id:'d2-5',name:'拍謝少年 ft. AYUNi D',stage:0,startMin:430,endMin:460,note:'TW'},
+      {id:'d2-6',name:'落日飛車',stage:0,startMin:550,endMin:580,note:'TW'},
+      {id:'d2-7',name:'EmptyORio',stage:1,startMin:90,endMin:120,note:'TW'},
+      {id:'d2-8',name:'ゲシュタルト乙女 urban session',stage:1,startMin:160,endMin:190,note:'TW'},
+      {id:'d2-9',name:'離佳 ft. 鈞文',stage:1,startMin:240,endMin:270,note:'TW'},
+      {id:'d2-10',name:'NOVELISTS',stage:1,startMin:320,endMin:350,note:'FR'},
+      {id:'d2-11',name:'巨大的轟鳴',stage:1,startMin:410,endMin:440,note:'TW'},
+      {id:'d2-12',name:"Hiromi's Sonicwonder",stage:1,startMin:500,endMin:540,note:'JP/US/FR'},
+      {id:'d2-13',name:'HUSH',stage:2,startMin:50,endMin:80,note:'TW'},
+      {id:'d2-14',name:'TOOBOE',stage:2,startMin:130,endMin:170,note:'JP'},
+      {id:'d2-15',name:'Gummy B x 美濃',stage:2,startMin:200,endMin:230,note:'TW'},
+      {id:'d2-16',name:'當代電影大師',stage:2,startMin:280,endMin:320,note:'TW'},
+      {id:'d2-17',name:'鄭宜農',stage:2,startMin:370,endMin:400,note:'TW'},
+      {id:'d2-18',name:'BAND-MAID',stage:2,startMin:460,endMin:490,note:'JP'},
+      {id:'d2-19',name:'AINA THE END',stage:2,startMin:540,endMin:570,note:'JP'},
+      {id:'d2-20',name:'黃宇寒',stage:3,startMin:70,endMin:100,note:'TW'},
+      {id:'d2-21',name:'KINAKO & 東京中央線',stage:3,startMin:160,endMin:190,note:'JP'},
+      {id:'d2-22',name:'多米多羅 ft. 可凡',stage:3,startMin:240,endMin:270,note:'TW'},
+      {id:'d2-23',name:'FunkyMo ft. 小屁巴',stage:3,startMin:320,endMin:350,note:'TW'},
+      {id:'d2-24',name:'粉紅噪音',stage:3,startMin:400,endMin:430,note:'TW'},
+      {id:'d2-25',name:'派對超人 ft. 麗百吉',stage:3,startMin:500,endMin:540,note:'TW'},
+      {id:'d2-26',name:'TSS',stage:4,startMin:80,endMin:110,note:'FR'},
+      {id:'d2-27',name:'恆月三途',stage:4,startMin:180,endMin:210,note:'TW'},
+      {id:'d2-28',name:'五月五日',stage:4,startMin:280,endMin:310,note:'KR'},
+      {id:'d2-29',name:'Infernal Chaos',stage:4,startMin:370,endMin:400,note:'TW'},
+      {id:'d2-30',name:'忘憂水',stage:4,startMin:480,endMin:510,note:'TW'},
+      {id:'d2-31',name:'霍堂',stage:5,startMin:110,endMin:140,note:'TW'},
+      {id:'d2-32',name:'薄荷葉 ft. JB',stage:5,startMin:190,endMin:220,note:'TW'},
+      {id:'d2-33',name:'馬尾 ft. 立長',stage:5,startMin:280,endMin:310,note:'TW'},
+      {id:'d2-34',name:'洪安妮',stage:5,startMin:350,endMin:380,note:'TW'},
+      {id:'d2-35',name:'隨叫吉他歌 vol.1',stage:6,startMin:70,endMin:110,note:'TW'},
+      {id:'d2-36',name:'丸長世代',stage:6,startMin:190,endMin:230,note:'TW'},
+      {id:'d2-37',name:'還有夜間限定',stage:6,startMin:300,endMin:350,note:'TW'},
+      {id:'d2-38',name:'LEIGHT NINE',stage:7,startMin:130,endMin:170,note:'TW'},
+      {id:'d2-39',name:'破地獄',stage:7,startMin:200,endMin:230,note:'TW'},
+      {id:'d2-40',name:'臺劇開港',stage:7,startMin:290,endMin:320,note:'TW'},
+      {id:'d2-41',name:'Plutato',stage:7,startMin:370,endMin:400,note:'TW'},
+      {id:'d2-42',name:'打倒三明治',stage:8,startMin:90,endMin:120,note:'TW'},
+      {id:'d2-43',name:'堅落俱樂部',stage:8,startMin:180,endMin:210,note:'TW'},
+      {id:'d2-44',name:'沈默紳士',stage:8,startMin:250,endMin:280,note:'TW'},
+      {id:'d2-45',name:'debloop',stage:8,startMin:320,endMin:350,note:'TW'},
+      {id:'d2-46',name:'猫膽汁',stage:8,startMin:410,endMin:440,note:'TW'},
+      {id:'d2-47',name:'DJ QuestionMark',stage:9,startMin:200,endMin:240,note:'DJ'},
+      {id:'d2-48',name:'DCIV + Lazy Habits',stage:9,startMin:280,endMin:310,note:'DJ'},
+      {id:'d2-49',name:'Flowstrong + Dac',stage:9,startMin:320,endMin:350,note:'DJ'},
+      {id:'d2-50',name:'BRADD + 阿法',stage:9,startMin:350,endMin:370,note:'DJ'},
+      {id:'d2-51',name:"That's My Shhh",stage:9,startMin:410,endMin:440,note:'DJ'},
+      {id:'d2-52',name:'DJ 親度 MR.SKIN',stage:9,startMin:480,endMin:540,note:'DJ'},
+    ]
+  }
+};
+const TAIWAN_STAGES = [
+  { name:'南方', color:'#F97316' },
+  { name:'大唱', color:'#15803D' },
+  { name:'春漾', color:'#F4B942' },
+  { name:'迪爵騎士', color:'#00A6B4' },
+  { name:'大灣', color:'#E255A1' },
+];
+const TAIWAN_SCHEDULE_DAYS = {
+  tw1:{label:'04/03 第一天',bands:[
+    {id:'tw1-1',name:'海岸乾杯',stage:1,startMin:60,endMin:100,note:'TW'},
+    {id:'tw1-2',name:'CB狗',stage:4,startMin:60,endMin:100,note:'TW'},
+    {id:'tw1-3',name:'宋德鶴',stage:0,startMin:100,endMin:140,note:'TW'},
+    {id:'tw1-4',name:'和同開心',stage:3,startMin:90,endMin:140,note:'TW'},
+    {id:'tw1-5',name:'八十八顆芭樂籽',stage:0,startMin:180,endMin:220,note:'TW'},
+    {id:'tw1-6',name:'ShootUp',stage:0,startMin:260,endMin:300,note:'TW'},
+    {id:'tw1-7',name:'四星球',stage:1,startMin:380,endMin:420,note:'JP'},
+    {id:'tw1-8',name:'福夢 FUMON',stage:0,startMin:420,endMin:460,note:'TW'},
+    {id:'tw1-9',name:'男子漢樂團',stage:2,startMin:490,endMin:530,note:'TW'},
+    {id:'tw1-10',name:'Ku da Yeast',stage:3,startMin:570,endMin:610,note:'TW'},
+    {id:'tw1-11',name:'普通隊長',stage:4,startMin:540,endMin:580,note:'TW'},
+    {id:'tw1-12',name:'deca joins',stage:0,startMin:600,endMin:640,note:'TW'},
+  ]},
+  tw2:{label:'04/04 第二天',bands:[
+    {id:'tw2-1',name:'吾橋有水 FloodingBridge',stage:1,startMin:60,endMin:100,note:'TW'},
+    {id:'tw2-2',name:'貓拳',stage:4,startMin:60,endMin:100,note:'TW'},
+    {id:'tw2-3',name:'Sabrina 胡釤舞',stage:0,startMin:100,endMin:140,note:'TW'},
+    {id:'tw2-4',name:'Ajj & TIPSY',stage:3,startMin:90,endMin:140,note:'TW'},
+    {id:'tw2-5',name:'PISCO',stage:0,startMin:180,endMin:220,note:'TW'},
+    {id:'tw2-6',name:'核果人 NUTS',stage:1,startMin:220,endMin:260,note:'TW'},
+    {id:'tw2-7',name:'SADOG',stage:4,startMin:220,endMin:260,note:'TW'},
+    {id:'tw2-8',name:'OBSESS',stage:0,startMin:340,endMin:380,note:'TW'},
+    {id:'tw2-9',name:'22.5',stage:2,startMin:350,endMin:390,note:'TW'},
+    {id:'tw2-10',name:'Jene / Jairo',stage:3,startMin:390,endMin:430,note:'JP'},
+    {id:'tw2-11',name:'EVENFALL 薄暮',stage:1,startMin:460,endMin:500,note:'TW'},
+    {id:'tw2-12',name:'粗大BAND',stage:4,startMin:540,endMin:580,note:'TW'},
+    {id:'tw2-13',name:'Near Band 你阿伯',stage:2,startMin:600,endMin:640,note:'TW'},
+    {id:'tw2-14',name:'周邊樂NICKTHEREAL',stage:0,startMin:600,endMin:640,note:'TW'},
+  ]},
+  tw3:{label:'04/05 第三天',bands:[
+    {id:'tw3-1',name:'Tickle Tickle癢癢',stage:1,startMin:60,endMin:100,note:'TW'},
+    {id:'tw3-2',name:'Traveller旅人',stage:0,startMin:100,endMin:140,note:'TW'},
+    {id:'tw3-3',name:'全明星躲避球賽',stage:4,startMin:100,endMin:180,note:'TW'},
+    {id:'tw3-4',name:'DiePression',stage:2,startMin:140,endMin:180,note:'TW'},
+    {id:'tw3-5',name:'Afuro George',stage:3,startMin:160,endMin:190,note:'TW'},
+    {id:'tw3-6',name:'溫室雜草',stage:0,startMin:180,endMin:220,note:'TW'},
+    {id:'tw3-7',name:'SONNIE 桑尼',stage:1,startMin:220,endMin:260,note:'TW'},
+    {id:'tw3-8',name:'BUTTER RIOT',stage:4,startMin:220,endMin:260,note:'TW'},
+    {id:'tw3-9',name:'M.V.M.X 百合花',stage:0,startMin:260,endMin:300,note:'TW'},
+    {id:'tw3-10',name:'DJ金剛',stage:3,startMin:410,endMin:450,note:'TW'},
+    {id:'tw3-11',name:'The Salitus',stage:4,startMin:390,endMin:420,note:'TW'},
+    {id:'tw3-12',name:'Hedgehog (HK)',stage:2,startMin:430,endMin:460,note:'HK'},
+    {id:'tw3-13',name:'滅火器 Fire EX.',stage:0,startMin:520,endMin:560,note:'TW'},
+    {id:'tw3-14',name:'DrunkMonk 撞克茫客',stage:4,startMin:520,endMin:560,note:'TW'},
+    {id:'tw3-15',name:'等阮返來',stage:1,startMin:570,endMin:600,note:'TW'},
+    {id:'tw3-16',name:'膨恰punkhoo',stage:4,startMin:570,endMin:620,note:'TW'},
+    {id:'tw3-17',name:'虛廣仲',stage:0,startMin:630,endMin:660,note:'TW'},
+  ]}
+};
+let SCHEDULE_DAYS = MEGAPORT_SCHEDULE_DAYS;
+let STAGES = MEGAPORT_STAGES;
+let BANDS = SCHEDULE_DAYS.day1.bands;
+
+let MERCH = [
+  {id:1,name:'大港2027 官方T恤',price:880,total:200,left:47,emoji:'👕',tag:'服飾',onSale:true,saleDate:'03.20 10:00'},
+  {id:2,name:'限量帆布袋',price:380,total:150,left:12,emoji:'👜',tag:'配件',onSale:true,saleDate:'03.20 10:00'},
+  {id:3,name:'紀念徽章組（5入）',price:490,total:300,left:156,emoji:'📛',tag:'收藏品',onSale:true,saleDate:'03.20 10:00'},
+  {id:4,name:'大港 2027 雨衣',price:290,total:500,left:0,emoji:'🧥',tag:'服飾',onSale:false,saleDate:'03.20 10:00'},
+  {id:5,name:'壓克力立牌（隨機）',price:250,total:400,left:89,emoji:'🪧',tag:'收藏品',onSale:true,saleDate:'03.20 10:00'},
+  {id:6,name:'限量毛巾',price:320,total:200,left:3,emoji:'🏳️',tag:'服飾',onSale:true,saleDate:'03.20 10:00'},
+  {id:7,name:'音樂祭風格帽',price:650,total:180,left:55,emoji:'🧢',tag:'服飾',onSale:true,saleDate:'03.20 10:00'},
+  {id:8,name:'紀念海報（A2）',price:180,total:600,left:234,emoji:'🖼️',tag:'收藏品',onSale:true,saleDate:'03.20 10:00'},
+];
+
+let HOTELS = [
+  {id:1,name:'城市商旅 高雄真愛館',stars:4,tier:'mid',emoji:'🏨',dist:'0.2km',price:3600,roomsLeft:6,desc:'大義街就在駁二旁，散場後步行回房最方便。',rating:4.5,reviews:328,official:'https://www.citysuiteshotels.com/zh-tw/高雄真愛館',reviewSamples:['位置幾乎貼著會場，晚上回飯店不用等車。','房間安靜度比想像好，港景房很有高雄感。']},
+  {id:2,name:'城市商旅 高雄駁二館',stars:4,tier:'mid',emoji:'🏩',dist:'0.3km',price:3100,roomsLeft:9,desc:'公園二路工業風設計旅店，鄰近駁二與輕軌。',rating:4.4,reviews:412,official:'https://www.citysuiteshotels.com/zh-tw/高雄駁二館',reviewSamples:['樓下走去駁二很快，適合把行李丟著直接進場。','房間不大但乾淨，短住兩晚很夠用。']},
+  {id:3,name:'高雄福容大飯店',stars:4,tier:'luxury',emoji:'🏬',dist:'0.6km',price:4800,roomsLeft:4,desc:'五福四路大型飯店，房型穩定，親友同行好安排。',rating:4.5,reviews:276,official:'https://www.fullon-hotels.com.tw/kh/tw/',reviewSamples:['服務人員很熟高雄交通，問接駁和停車都答得清楚。','早餐選擇多，連看兩天表演很需要。']},
+  {id:4,name:'翰品酒店 高雄',stars:4,tier:'luxury',emoji:'🏛️',dist:'0.8km',price:4300,roomsLeft:5,desc:'大仁路老字號飯店，靠近鹽埕埔站與愛河生活圈。',rating:4.4,reviews:365,official:'https://kaohsiung.chateaudechine.com/',reviewSamples:['房間空間比新旅店寬，同行朋友可以一起整理戰利品。','步行到鹽埕埔站很順，散場分流很方便。']},
+  {id:5,name:'高雄愛河智選假日酒店',stars:4,tier:'mid',emoji:'🌉',dist:'1.0km',price:3900,roomsLeft:7,desc:'IHG 旗下品牌，鄰近愛河與鹽埕老街。',rating:4.6,reviews:219,official:'https://www.ihg.com/holidayinnexpress/hotels/tw/zh/kaohsiung/khhlr/hoteldetail',reviewSamples:['新穎乾淨，浴室水壓好，演唱會後洗澡很療癒。','早餐簡單但補得快，櫃台協助叫車也很熟。']},
+  {id:6,name:'秝芯旅店 駁二館',stars:3,tier:'budget',emoji:'🎨',dist:'0.7km',price:2300,roomsLeft:12,desc:'五福四路設計旅店，親子與朋友同行都適合。',rating:4.3,reviews:501,official:'https://p2.legendhotel.com.tw/about.aspx',reviewSamples:['彩繪風格很可愛，拍照打卡很有記憶點。','離鹽埕美食近，宵夜選擇很多。']},
+  {id:7,name:'塩・泊思行旅 Hotel Yam Lagom',stars:3,tier:'mid',emoji:'🧳',dist:'0.9km',price:2800,roomsLeft:8,desc:'七賢三路質感旅店，靠近鼓山與駁二生活圈。',rating:4.5,reviews:187,official:'https://www.taiwantravelmap.com/hotel/935-zh-index.html',reviewSamples:['設計很清爽，房間採光舒服。','走去駁二約十幾分鐘，避開車潮很划算。']},
+  {id:8,name:'河映宿沐 River Trees Hotel',stars:3,tier:'mid',emoji:'🌿',dist:'1.2km',price:3200,roomsLeft:6,desc:'五福四路河畔旅店，近真愛碼頭與高流。',rating:4.6,reviews:154,official:'https://www.rivertreeshotel.com.tw/zh-tw',reviewSamples:['新開幕感很明顯，公共區域乾淨舒服。','晚上沿著愛河散步回去很有氣氛。']},
+  {id:10,name:'雀客快捷 高雄愛河',stars:3,tier:'budget',emoji:'🏙️',dist:'1.1km',price:2200,roomsLeft:11,desc:'七賢三路平價住宿，適合輕裝樂迷。',rating:4.0,reviews:298,official:'https://www.checkinn.com.tw/',reviewSamples:['房間精簡但位置好，晚上去吃鹽埕小吃很近。','價位合理，短暫停留不心痛。']},
+  {id:11,name:'天子閣飯店',stars:3,tier:'budget',emoji:'🛏️',dist:'0.9km',price:2400,roomsLeft:10,desc:'七賢三路家庭取向飯店，步行可達愛河與駁二。',rating:4.2,reviews:176,official:'https://www.tenz-gohotel.com/?lang=zh-TW',reviewSamples:['房間有童趣感，帶小朋友同行比較不無聊。','床偏軟，散場後直接睡很舒服。']},
+  {id:12,name:'佑煦行旅',stars:3,tier:'budget',emoji:'🏠',dist:'0.8km',price:1900,roomsLeft:13,desc:'光榮街小型旅宿，鄰近鹽埕埔站與在地小吃。',rating:4.2,reviews:143,official:'http://www.hotelyoshi.com/zh-tw',reviewSamples:['地點鬧中取靜，晚上回來不會太吵。','房價實在，適合把預算留給周邊商品。']},
+  {id:13,name:'鮪魚家族飯店 鹽埕館',stars:3,tier:'budget',emoji:'🐟',dist:'0.8km',price:2200,roomsLeft:14,desc:'莒光街平價商旅，靠近鹽埕埔站、愛河與駁二。',rating:4.1,reviews:248,official:'https://www.taiwantravelmap.com/hotel/1116-zh-index.html',reviewSamples:['附近小吃很多，晚上走回飯店也很順。','房間簡單乾淨，預算型住宿很實用。']},
+  {id:14,name:'河畔文旅',stars:3,tier:'budget',emoji:'🌊',dist:'1.1km',price:2100,roomsLeft:16,desc:'府北路愛河旁住宿，適合喜歡河岸散步的旅客。',rating:4.0,reviews:205,official:'https://www.gomaji.com/store/133443',reviewSamples:['愛河夜景很舒服，散場後回來還能散步。','位置安靜，短住一晚 CP 值不錯。']},
+  {id:15,name:'圈叉行旅 OX Suites',stars:3,tier:'mid',emoji:'✦',dist:'0.9km',price:3000,roomsLeft:5,desc:'五福四路設計感小旅宿，靠近駁二與鹽埕老街。',rating:4.5,reviews:132,official:'https://ox-suites.kaohsiunghotels24.com/zh/',reviewSamples:['房間數少但質感好，很適合想安靜休息的人。','離駁二不遠，走路回來很方便。']},
+  {id:16,name:'小驢舍',stars:2,tier:'budget',emoji:'🎒',dist:'0.7km',price:1600,roomsLeft:9,desc:'必忠街小型旅宿，適合輕裝樂迷與背包客。',rating:4.2,reviews:97,official:'https://www.taiwanstay.net.tw/',reviewSamples:['位置很在地，附近早餐和老店很多。','簡單但親切，適合把預算留給票和周邊。']},
+  {id:17,name:'Q21 Hotel 帝后大飯店',stars:3,tier:'budget',emoji:'👑',dist:'0.8km',price:2200,roomsLeft:10,desc:'鹽埕老牌旅館，近捷運與在地小吃。',rating:4.1,reviews:188,official:'https://www.q21hotel.com/',reviewSamples:['附近吃的很多，晚上回來很方便。','房間維護不錯，價格合理。']},
+  {id:18,name:'華王大飯店',stars:3,tier:'budget',emoji:'🏢',dist:'1.0km',price:2300,roomsLeft:8,desc:'鹽埕愛河生活圈住宿，交通與散步動線都順。',rating:4.0,reviews:165,official:'https://www.taiwanstay.net.tw/',reviewSamples:['離愛河近，晚上散步很舒服。','老飯店但服務親切。']},
+  {id:19,name:'高雄喜達絲飯店',stars:4,tier:'mid',emoji:'🌟',dist:'1.2km',price:3600,roomsLeft:6,desc:'近駁二與高流的質感住宿，適合想住舒服一點的樂迷。',rating:4.5,reviews:228,official:'https://www.starhaus.com.tw/',reviewSamples:['服務很細，房間乾淨有質感。','去駁二和高流都不遠。']},
+  {id:20,name:'駁二小夜埕',stars:2,tier:'budget',emoji:'🌙',dist:'0.6km',price:1700,roomsLeft:12,desc:'靠近駁二的小型旅宿，適合背包客與輕旅行。',rating:4.1,reviews:92,official:'https://www.taiwanstay.net.tw/',reviewSamples:['離會場近，簡單住一晚很夠。','老屋氛圍舒服。']},
+  {id:21,name:'哈瑪星濱線民宿',stars:2,tier:'budget',emoji:'🚋',dist:'1.3km',price:1800,roomsLeft:7,desc:'靠近哈瑪星與輕軌，適合想走海港路線的旅客。',rating:4.2,reviews:84,official:'https://www.taiwanstay.net.tw/',reviewSamples:['可以搭輕軌去會場，動線很輕鬆。','附近很有老高雄味。']},
+  {id:22,name:'打狗戀館',stars:3,tier:'budget',emoji:'💠',dist:'1.4km',price:2100,roomsLeft:9,desc:'鹽埕與鼓山交界住宿，適合散場後慢慢走回。',rating:4.0,reviews:121,official:'https://www.taiwanstay.net.tw/',reviewSamples:['房價穩，短住很適合。','櫃台提供的交通建議很實用。']},
+  {id:23,name:'鼓舫旅店',stars:3,tier:'budget',emoji:'⛵',dist:'1.0km',price:2000,roomsLeft:11,desc:'鄰近港區與鹽埕商圈，住宿預算友善。',rating:4.1,reviews:118,official:'https://www.taiwanstay.net.tw/',reviewSamples:['位置不錯，去駁二不用繞路。','簡單乾淨，適合看表演。']},
+  {id:24,name:'泊思小驛',stars:2,tier:'budget',emoji:'🧭',dist:'0.9km',price:1650,roomsLeft:14,desc:'小型旅宿，適合不想花太多住宿費的樂迷。',rating:4.0,reviews:76,official:'https://www.taiwanstay.net.tw/',reviewSamples:['價格真的友善。','房間小但整理得乾淨。']},
+  {id:25,name:'港都旅店鹽埕館',stars:3,tier:'budget',emoji:'🏙️',dist:'0.7km',price:2100,roomsLeft:8,desc:'鹽埕區住宿選擇，近捷運與駁二。',rating:4.1,reviews:139,official:'https://www.taiwanstay.net.tw/',reviewSamples:['走去鹽埕埔站很快。','附近宵夜很好找。']},
+  {id:26,name:'愛河文旅',stars:3,tier:'budget',emoji:'🌉',dist:'1.2km',price:2200,roomsLeft:10,desc:'愛河周邊住宿，散場後適合沿河回房。',rating:4.2,reviews:147,official:'https://www.taiwanstay.net.tw/',reviewSamples:['晚上河邊很舒服。','交通和景點都方便。']},
+  {id:27,name:'鹽埕埔小日子',stars:2,tier:'budget',emoji:'☕',dist:'0.5km',price:1550,roomsLeft:6,desc:'小型民宿風格，近鹽埕埔站與在地美食。',rating:4.3,reviews:88,official:'https://www.taiwanstay.net.tw/',reviewSamples:['老屋氛圍很溫暖。','去會場不用搭車。']},
+  {id:28,name:'駁二藝術旅宿',stars:3,tier:'mid',emoji:'🎨',dist:'0.4km',price:2800,roomsLeft:5,desc:'駁二周邊設計旅宿，適合想住在展區附近的人。',rating:4.4,reviews:116,official:'https://www.taiwanstay.net.tw/',reviewSamples:['位置超近，散場後不怕塞車。','設計感不錯，很好拍。']},
+  {id:29,name:'大勇街旅店',stars:2,tier:'budget',emoji:'🛎️',dist:'0.5km',price:1800,roomsLeft:12,desc:'大勇路附近住宿，鄰近駁二與捷運。',rating:4.0,reviews:103,official:'https://www.taiwanstay.net.tw/',reviewSamples:['離捷運站很近。','價格合理，適合學生。']},
+  {id:30,name:'鹽埕老街旅宿',stars:2,tier:'budget',emoji:'🏮',dist:'0.8km',price:1700,roomsLeft:10,desc:'近鹽埕老街與在地小吃，適合吃喝路線。',rating:4.1,reviews:91,official:'https://www.taiwanstay.net.tw/',reviewSamples:['附近吃東西太方便。','住宿簡單但有特色。']},
+  {id:31,name:'高雄港邊行旅',stars:3,tier:'mid',emoji:'⚓',dist:'1.1km',price:2600,roomsLeft:7,desc:'港邊住宿，適合搭配高流與駁二行程。',rating:4.2,reviews:135,official:'https://www.taiwanstay.net.tw/',reviewSamples:['看得到港區氛圍。','去高流和駁二都方便。']},
+  {id:32,name:'七賢小棧',stars:2,tier:'budget',emoji:'🧳',dist:'1.0km',price:1600,roomsLeft:14,desc:'七賢路住宿，適合預算型旅客。',rating:4.0,reviews:82,official:'https://www.taiwanstay.net.tw/',reviewSamples:['房價好掌握。','散場後叫車也方便。']},
+  {id:33,name:'新樂街旅宿',stars:2,tier:'budget',emoji:'🍜',dist:'0.6km',price:1500,roomsLeft:9,desc:'新樂街周邊旅宿，靠近鹽埕美食。',rating:4.1,reviews:74,official:'https://www.taiwanstay.net.tw/',reviewSamples:['宵夜選擇多。','短住很剛好。']},
+  {id:34,name:'鹽埕港灣民宿',stars:2,tier:'budget',emoji:'🏠',dist:'1.0km',price:1750,roomsLeft:8,desc:'港灣生活圈小民宿，適合朋友同行。',rating:4.0,reviews:68,official:'https://www.taiwanstay.net.tw/',reviewSamples:['老闆親切，會推薦路線。','房間乾淨，交通也順。']},
+  {id:35,name:'駁二棧旅店',stars:3,tier:'mid',emoji:'🚉',dist:'0.4km',price:2900,roomsLeft:5,desc:'靠近駁二棧庫群，會場步行可到。',rating:4.3,reviews:112,official:'https://www.taiwanstay.net.tw/',reviewSamples:['離活動地點很近。','房型簡潔，住起來舒適。']},
+  {id:36,name:'哈瑪星海景旅宿',stars:3,tier:'mid',emoji:'🌊',dist:'1.5km',price:3000,roomsLeft:6,desc:'哈瑪星周邊住宿，適合喜歡海景與散步的人。',rating:4.3,reviews:126,official:'https://www.taiwanstay.net.tw/',reviewSamples:['海港景色很好。','搭輕軌到駁二很方便。']},
+];
+
+let VENDORS = [
+  {id:1,name:'阿嬤的臭豆腐',type:'台式小吃',emoji:'🧆',rating:4.8,reviews:[{user:'小明',stars:5,text:'超級好吃！外酥內嫩，泡菜也很讚'},{user:'cherry',stars:5,text:'排了半小時值得！'}],desc:'傳承三代的老字號，手工臭豆腐每塊都有靈魂'},
+  {id:2,name:'文青鬆餅屋',type:'甜點',emoji:'🧇',rating:4.5,reviews:[{user:'音樂人',stars:4,text:'鬆餅厚實，抹茶口味超讚'},{user:'旅人',stars:5,text:'視覺系甜點，拍完再吃'}],desc:'現烤厚鬆餅，佐時令水果與手作醬料'},
+  {id:3,name:'黑熊滷味',type:'滷味',emoji:'🍢',rating:4.6,reviews:[{user:'饕客',stars:5,text:'麻辣湯底超香！'},{user:'朋友',stars:4,text:'份量足，CP值高'}],desc:'以溫體豬骨熬製超過12小時的老滷，每口都有深度'},
+  {id:4,name:'山海亭',type:'海鮮',emoji:'🦞',rating:4.3,reviews:[{user:'海鮮控',stars:4,text:'新鮮度沒話講'},{user:'饕客2',stars:5,text:'炒花枝最好吃！'}],desc:'直送旗津漁港的當日新鮮海產，現炒現賣'},
+  {id:5,name:'泰泰泰',type:'泰式料理',emoji:'🍜',rating:4.7,reviews:[{user:'阿東',stars:5,text:'打拋豬辣度完美！'},{user:'美食部落客',stars:5,text:'正宗泰式，老闆娘是泰國人'}],desc:'正宗泰式料理，打拋豬飯與泰式奶茶是招牌'},
+  {id:6,name:'洋溢檸檬愛玉',type:'飲品',emoji:'🍋',rating:4.9,reviews:[{user:'小白',stars:5,text:'超消暑！必買'},{user:'回頭客',stars:5,text:'買了三杯！'}],desc:'高雄在地農場直送新鮮檸檬，純天然愛玉'},
+];
+
+const MEGAPORT_MERCH = MERCH.map(m=>({...m}));
+const MEGAPORT_HOTELS = [
+  {id:1,name:'城市商旅 高雄駁二館',stars:4,tier:'mid',emoji:'🏨',dist:'0.2km',price:3600,roomsLeft:6,desc:'靠近駁二與鹽埕埔站，適合想把展區、碼頭與夜間活動排在同一天的旅客。',rating:4.5,reviews:328,official:'https://www.citysuiteshotels.com/',reviewSamples:['步行到駁二很方便，房間乾淨，晚上回來不會太繞路。','櫃檯回覆速度快，附近吃東西選擇多。']},
+  {id:2,name:'城市商旅 高雄真愛館',stars:4,tier:'mid',emoji:'🏨',dist:'0.3km',price:3100,roomsLeft:9,desc:'愛河灣旁的商旅，去海音館、駁二、大港橋都很順。',rating:4.4,reviews:412,official:'https://www.citysuiteshotels.com/',reviewSamples:['看完表演走回飯店很輕鬆，隔音以商旅來說不錯。','早餐簡單但夠吃，適合音樂祭行程。']},
+  {id:3,name:'高雄福容大飯店',stars:4,tier:'luxury',emoji:'🏨',dist:'0.6km',price:4800,roomsLeft:4,desc:'鹽埕五福四路上的大型飯店，房型穩定，親子與多人同行都好安排。',rating:4.5,reviews:276,official:'https://www.fullon-hotels.com.tw/kh/tw/',reviewSamples:['位置離會場近，長輩同行也能住得舒服。','房間空間大，散場後不用再轉很多交通。']},
+  {id:4,name:'翰品酒店 高雄',stars:4,tier:'luxury',emoji:'🏩',dist:'0.8km',price:4300,roomsLeft:5,desc:'鹽埕老城區飯店，離捷運鹽埕埔站與駁二都近。',rating:4.4,reviews:365,official:'https://kaohsiung.chateaudechine.com/',reviewSamples:['服務很細，地點對看表演的人很友善。','房間維護良好，附近小吃很多。']},
+  {id:5,name:'高雄愛河智選假日酒店',stars:4,tier:'mid',emoji:'🏨',dist:'1.0km',price:3900,roomsLeft:7,desc:'IHG 系列飯店，鄰近愛河與市區動線，適合重視住宿品質的旅客。',rating:4.6,reviews:219,official:'https://www.ihg.com/holidayinnexpress/hotels/tw/zh/kaohsiung/khhlr/hoteldetail',reviewSamples:['床很好睡，早餐補給足，隔天繼續跑行程很有力。','停車和交通資訊清楚，入住流程快。']},
+  {id:6,name:'秝芯旅店 駁二館',stars:3,tier:'budget',emoji:'🏨',dist:'0.7km',price:2300,roomsLeft:12,desc:'設計感平價旅店，距離駁二與鹽埕小吃都近。',rating:4.3,reviews:501,official:'https://p2.legendhotel.com.tw/about.aspx',reviewSamples:['價格漂亮，走路去看展和吃宵夜都方便。','房間有特色，適合學生和朋友同行。']},
+  {id:7,name:'Hotel Yam Lagom',stars:3,tier:'mid',emoji:'🏨',dist:'0.9km',price:2800,roomsLeft:8,desc:'靠近駁二藝術特區的新型旅店，風格乾淨明亮。',rating:4.5,reviews:187,official:'https://www.taiwantravelmap.com/hotel/935-zh-index.html',reviewSamples:['整體很新，拍照也好看。','到鹽埕埔站和駁二都不遠。']},
+  {id:8,name:'河映宿沐 River Trees Hotel',stars:3,tier:'mid',emoji:'🌉',dist:'1.2km',price:3200,roomsLeft:6,desc:'愛河周邊住宿，適合想把河岸散步也排進行程的人。',rating:4.6,reviews:154,official:'https://www.rivertreeshotel.com.tw/zh-tw',reviewSamples:['房間視野舒服，晚上散步很放鬆。','服務親切，入住說明清楚。']},
+  {id:9,name:'天子閣飯店',stars:3,tier:'budget',emoji:'🏨',dist:'0.9km',price:2400,roomsLeft:10,desc:'鹽埕區老城地段，從鹽埕埔站步行可到。',rating:4.2,reviews:176,official:'https://www.tenz-gohotel.com/?lang=zh-TW',reviewSamples:['位置很好，去小吃街和駁二都方便。','房間簡單乾淨，價格合理。']},
+  {id:10,name:'佑煦行旅',stars:3,tier:'budget',emoji:'🏨',dist:'0.8km',price:1900,roomsLeft:13,desc:'鹽埕區平價住宿，適合預算有限但想住近會場的樂迷。',rating:4.2,reviews:143,official:'http://www.hotelyoshi.com/zh-tw',reviewSamples:['櫃檯友善，交通動線很順。','以價位來說住起來舒適。']},
+  {id:11,name:'Q21 Hotel 帝后大飯店',stars:3,tier:'budget',emoji:'🏨',dist:'0.8km',price:2200,roomsLeft:10,desc:'鹽埕大公路住宿，鄰近愛河與鹽埕埔商圈。',rating:4.1,reviews:188,official:'https://www.q21hotel.com/',reviewSamples:['走去愛河和捷運都方便。','房價親切，房間整理得不錯。']},
+  {id:12,name:'喜達絲飯店',stars:4,tier:'mid',emoji:'🏨',dist:'1.2km',price:3600,roomsLeft:6,desc:'前往駁二與鹽埕商圈都順，適合想住質感路線的旅客。',rating:4.5,reviews:228,official:'https://www.starhaus.com.tw/',reviewSamples:['房間質感好，服務也細。','離港區不遠，搭車很快到。']},
+  {id:13,name:'高雄文賓大飯店 駁二館',stars:3,tier:'budget',emoji:'🏨',dist:'0.6km',price:2100,roomsLeft:8,desc:'靠近駁二與鹽埕埔，音樂祭期間步行動線好。',rating:4.1,reviews:139,official:'https://www.taiwanstay.net.tw/',reviewSamples:['距離會場近是最大優點。','老飯店但整體乾淨。']},
+  {id:14,name:'塩晶棧',stars:3,tier:'mid',emoji:'🏨',dist:'0.5km',price:2800,roomsLeft:7,desc:'鹽埕區特色住宿，適合想住在老街區核心的人。',rating:4.3,reviews:112,official:'https://www.taiwanstay.net.tw/',reviewSamples:['地點很有鹽埕味，附近很好逛。','房間不大但設計舒服。']},
+  {id:15,name:'OX Suites',stars:3,tier:'mid',emoji:'🏨',dist:'0.9km',price:3000,roomsLeft:5,desc:'設計型住宿，離駁二與鹽埕生活圈都近。',rating:4.5,reviews:132,official:'https://ox-suites.kaohsiunghotels24.com/zh/',reviewSamples:['很有設計感，公共空間舒服。','適合朋友一起住。']},
+  {id:16,name:'打狗灣青年旅店',stars:2,tier:'budget',emoji:'🛏️',dist:'0.7km',price:1600,roomsLeft:9,desc:'平價背包客住宿，適合學生與單人樂迷。',rating:4.2,reviews:97,official:'https://www.taiwanstay.net.tw/',reviewSamples:['便宜又近，適合只需要睡覺休息的人。','公共空間乾淨，工作人員親切。']},
+  {id:17,name:'高雄泊思小驢舍',stars:2,tier:'budget',emoji:'🛏️',dist:'1.0km',price:1700,roomsLeft:11,desc:'輕旅店型住宿，近鹽埕生活圈與駁二周邊。',rating:4.1,reviews:91,official:'https://www.taiwanstay.net.tw/',reviewSamples:['小巧乾淨，交通方便。','適合短住一晚。']},
+  {id:18,name:'河畔文旅',stars:3,tier:'budget',emoji:'🌉',dist:'1.1km',price:2200,roomsLeft:10,desc:'愛河周邊住宿，搭配夜間散步很方便。',rating:4.2,reviews:147,official:'https://www.taiwanstay.net.tw/',reviewSamples:['附近散步舒服，離市區也近。','價位合理，服務親切。']},
+  {id:19,name:'鹽埕埔站旅宿',stars:2,tier:'budget',emoji:'🏨',dist:'0.4km',price:1800,roomsLeft:12,desc:'鄰近捷運鹽埕埔站，適合重視交通的旅客。',rating:4.0,reviews:103,official:'https://www.taiwanstay.net.tw/',reviewSamples:['捷運出來很快到，散場後很安心。','設備簡單但乾淨。']},
+  {id:20,name:'駁二藝術旅宿',stars:3,tier:'mid',emoji:'🎨',dist:'0.4km',price:2900,roomsLeft:5,desc:'駁二周邊住宿，適合把展覽與音樂祭一起安排。',rating:4.3,reviews:112,official:'https://www.taiwanstay.net.tw/',reviewSamples:['離展區超近，白天晚上都好逛。','房間風格年輕，朋友很喜歡。']}
+];
+const MEGAPORT_VENDORS = [
+  {id:1,name:'阿松臭豆腐',type:'台式炸物',emoji:'🥢',rating:4.8,reviews:[{user:'小港樂迷',stars:5,text:'外酥內嫩，辣醬很加分。'},{user:'cherry',stars:5,text:'排隊有價值，散場後吃很剛好。'}],desc:'現炸臭豆腐搭配泡菜與特製醬，重口味樂迷首選。'},
+  {id:2,name:'檸檬愛玉',type:'冰飲甜品',emoji:'🍋',rating:4.6,reviews:[{user:'南方舞台控',stars:5,text:'酸甜很清爽，下午救命。'}],desc:'手洗愛玉加新鮮檸檬汁，適合高雄港邊熱天。'},
+  {id:3,name:'港邊烤魷魚',type:'海味燒烤',emoji:'🦑',rating:4.5,reviews:[{user:'bass手',stars:4,text:'香氣很明顯，份量也夠。'}],desc:'炭烤魷魚刷上鹹甜醬汁，適合邊走邊吃。'},
+  {id:4,name:'鹽埕米糕',type:'台式小吃',emoji:'🍚',rating:4.4,reviews:[{user:'老派吃貨',stars:5,text:'米糕粒粒分明，肉燥香。'}],desc:'鹽埕老味道，米糕、魚丸湯與滷味組合。'},
+  {id:5,name:'打狗雞蛋糕',type:'甜點',emoji:'🧇',rating:4.7,reviews:[{user:'甜食人',stars:5,text:'外脆內軟，造型可愛。'}],desc:'港區限定造型雞蛋糕，現烤出爐。'},
+  {id:6,name:'海風鹹酥雞',type:'炸物',emoji:'🍗',rating:4.6,reviews:[{user:'宵夜隊長',stars:5,text:'九層塔香，雞肉不乾。'}],desc:'經典鹹酥雞、甜不辣、杏鮑菇與蔬菜炸物。'},
+  {id:7,name:'港口牛肉堡',type:'漢堡',emoji:'🍔',rating:4.5,reviews:[{user:'rocker',stars:4,text:'牛肉香，醬汁不會太膩。'}],desc:'厚切牛肉堡搭配焦糖洋蔥與港味酸黃瓜。'},
+  {id:8,name:'海音章魚燒',type:'日式小吃',emoji:'🐙',rating:4.4,reviews:[{user:'小舞台常客',stars:4,text:'熱熱吃很好，柴魚很多。'}],desc:'現烤章魚燒，醬汁與美乃滋比例剛好。'},
+  {id:9,name:'鹽埕黑糖珍奶',type:'飲料',emoji:'🧋',rating:4.3,reviews:[{user:'奶茶控',stars:4,text:'珍珠Q，甜度可以調。'}],desc:'黑糖珍珠、茶拿鐵與無咖啡因飲品。'},
+  {id:10,name:'駁二塔可飯',type:'異國料理',emoji:'🌮',rating:4.5,reviews:[{user:'鼓手阿明',stars:5,text:'份量夠，味道有層次。'}],desc:'墨西哥風味肉醬、莎莎與生菜，清爽又有飽足感。'},
+  {id:11,name:'港灣咖啡車',type:'咖啡',emoji:'☕',rating:4.6,reviews:[{user:'早鳥',stars:5,text:'冰美式很穩，下午提神。'}],desc:'手沖、冰美式與氣泡咖啡，適合午後補電。'},
+  {id:12,name:'大港麻辣燙',type:'熱食',emoji:'🍲',rating:4.4,reviews:[{user:'辣椒派',stars:5,text:'湯頭香，辣度夠。'}],desc:'自選蔬菜、肉片與丸類，夜間補熱量很剛好。'}
+];
+const TAIWAN_MERCH = [
+  {id:101,name:'台灣祭2027 主視覺T-Shirt',price:880,total:220,left:66,emoji:'👕',tag:'屏東限定',onSale:true,saleDate:'04.03 10:00'},
+  {id:102,name:'台灣祭毛巾',price:380,total:180,left:24,emoji:'🧣',tag:'夏日必備',onSale:true,saleDate:'04.03 10:00'},
+  {id:103,name:'墾丁大灣帆布袋',price:520,total:160,left:18,emoji:'👜',tag:'海邊款',onSale:true,saleDate:'04.03 10:00'},
+  {id:104,name:'台灣祭紀念徽章組',price:260,total:500,left:96,emoji:'🎟️',tag:'收藏',onSale:true,saleDate:'04.03 10:00'},
+  {id:105,name:'舞台防水貼紙包',price:180,total:600,left:210,emoji:'✨',tag:'小物',onSale:true,saleDate:'04.03 10:00'},
+  {id:106,name:'大灣舞台漁夫帽',price:650,total:140,left:8,emoji:'🧢',tag:'低庫存',onSale:true,saleDate:'04.03 10:00'}
+];
+const TAIWAN_HOTELS = [
+  {id:101,name:'墾丁凱撒大飯店',stars:5,tier:'luxury',emoji:'🏖️',dist:'1.5km',price:7200,roomsLeft:4,desc:'墾丁大街與海邊周邊代表性飯店，適合家庭或想住高規格的旅客。',rating:4.6,reviews:835,official:'https://www.caesarpark.com.tw/kenting/',reviewSamples:['離墾丁熱鬧區近，活動後回飯店很順。','房間舒適，早餐選擇多。']},
+  {id:102,name:'墾丁福華渡假飯店',stars:5,tier:'luxury',emoji:'🏨',dist:'1.8km',price:6800,roomsLeft:5,desc:'大型渡假飯店，適合多人同行與親子住宿。',rating:4.5,reviews:921,official:'https://www.howard-hotels.com.tw/zh_TW/HotelBusiness/91',reviewSamples:['設施完整，連住三天也舒服。','離大街和海邊都方便。']},
+  {id:103,name:'承億文旅 墾丁雅客小半島',stars:4,tier:'mid',emoji:'🏨',dist:'1.2km',price:4200,roomsLeft:7,desc:'墾丁大街周邊設計旅店，適合年輕樂迷。',rating:4.4,reviews:398,official:'https://www.hotelday.com.tw/',reviewSamples:['地點非常方便，晚上吃東西不用再找車。','房型設計舒服，櫃檯親切。']},
+  {id:104,name:'墾丁青年活動中心',stars:3,tier:'budget',emoji:'🏛️',dist:'1.0km',price:2600,roomsLeft:16,desc:'中式建築特色住宿，預算友善，適合團體。',rating:4.2,reviews:286,official:'https://kenting.cyh.org.tw/',reviewSamples:['空間大，團體入住很好安排。','離活動區域不遠，CP值高。']},
+  {id:105,name:'夏都沙灘酒店',stars:5,tier:'luxury',emoji:'🌊',dist:'2.2km',price:7600,roomsLeft:3,desc:'南灣沙灘旁飯店，適合想把海邊假期一起排進行程。',rating:4.5,reviews:764,official:'https://www.chateau-hotels.com.tw/',reviewSamples:['海景很漂亮，早上散步很舒服。','房間大，渡假感很強。']},
+  {id:106,name:'福容大飯店 墾丁',stars:4,tier:'mid',emoji:'🏨',dist:'2.4km',price:4600,roomsLeft:8,desc:'墾丁周邊大型飯店，住宿品質穩定。',rating:4.3,reviews:421,official:'https://www.fullon-hotels.com.tw/kd/tw/',reviewSamples:['服務穩定，開車或接駁都好安排。','房間乾淨，適合連住。']},
+  {id:107,name:'墾丁海灣森林精品民宿',stars:4,tier:'mid',emoji:'🌴',dist:'3.0km',price:3900,roomsLeft:6,desc:'自然感住宿，適合想避開大街人潮的旅客。',rating:4.5,reviews:218,official:'https://www.bayforesthotel.com/',reviewSamples:['環境安靜，晚上休息品質好。','服務細心，早餐有特色。']},
+  {id:108,name:'美好生活旅店 Hotel Everyday Life',stars:3,tier:'mid',emoji:'🌊',dist:'2.8km',price:3400,roomsLeft:8,desc:'船帆石附近面海旅店，適合想把海景與台灣祭行程一起安排。',rating:4.4,reviews:177,official:'https://www.everydaylife.com.tw/',reviewSamples:['面海景色很舒服，房間乾淨有質感。','離墾丁活動區搭車不遠，晚上比較安靜。']},
+  {id:109,name:'華泰瑞苑 GLORIA MANOR',stars:5,tier:'luxury',emoji:'⛰️',dist:'4.0km',price:8200,roomsLeft:4,desc:'墾丁國家公園內高級飯店，適合重視景觀與服務的旅客。',rating:4.7,reviews:205,official:'https://www.gloriamanor.com/tw/',reviewSamples:['環境非常安靜，服務細節到位。','適合把台灣祭和慢旅行放在一起。']},
+  {id:110,name:'墾丁戀海126風情旅棧',stars:3,tier:'budget',emoji:'🏡',dist:'1.3km',price:2600,roomsLeft:11,desc:'近墾丁大街與海邊，適合朋友同行與短住。',rating:4.3,reviews:193,official:'https://lovesea126house.com/',reviewSamples:['離大街近但不會太吵，房間整理得很乾淨。','老闆回覆快，交通資訊說明清楚。']}
+];
+const TAIWAN_VENDORS = [
+  {id:101,name:'墾丁炸飛魚',type:'海味炸物',emoji:'🐟',rating:4.7,reviews:[{user:'屏東人',stars:5,text:'魚肉新鮮，外皮酥。'}],desc:'屏東海味炸物，搭配胡椒與檸檬。'},
+  {id:102,name:'大灣烤香腸',type:'台式小吃',emoji:'🌭',rating:4.5,reviews:[{user:'南方樂迷',stars:4,text:'蒜頭給很多，很滿足。'}],desc:'現烤香腸搭配生蒜與糯米腸。'},
+  {id:103,name:'恆春綠豆蒜',type:'甜品',emoji:'🥣',rating:4.8,reviews:[{user:'甜湯控',stars:5,text:'冰的超消暑。'}],desc:'恆春特色甜品，冷熱皆有。'},
+  {id:104,name:'洋蔥燒肉飯',type:'熱食',emoji:'🍛',rating:4.4,reviews:[{user:'鼓手',stars:4,text:'份量夠，洋蔥甜。'}],desc:'屏東洋蔥入菜，快速補充體力。'},
+  {id:105,name:'南灣椰子冰沙',type:'飲料',emoji:'🥥',rating:4.6,reviews:[{user:'海邊人',stars:5,text:'冰沙很細，椰香明顯。'}],desc:'椰子冰沙與熱帶水果飲。'},
+  {id:106,name:'台灣祭塔可餅',type:'異國料理',emoji:'🌮',rating:4.4,reviews:[{user:'DJ台前排',stars:4,text:'吃起來清爽不膩。'}],desc:'適合戶外音樂祭的輕食塔可。'},
+  {id:107,name:'大街鹹酥雞',type:'炸物',emoji:'🍗',rating:4.5,reviews:[{user:'宵夜派',stars:5,text:'散場後吃剛好。'}],desc:'經典炸物與蔬菜炸物一次滿足。'},
+  {id:108,name:'滿州港口茶',type:'飲料',emoji:'🍵',rating:4.3,reviews:[{user:'茶派',stars:4,text:'不甜很順口。'}],desc:'屏東在地茶飲，清爽解膩。'}
+];
+const ALL_SCHEDULE_DAYS = {
+  day1:{...MEGAPORT_SCHEDULE_DAYS.day1,label:'大港祭 03/20 第一天'},
+  day2:{...MEGAPORT_SCHEDULE_DAYS.day2,label:'大港祭 03/21 第二天'},
+  tw1:{...TAIWAN_SCHEDULE_DAYS.tw1,label:'台灣祭 04/03 第一天'},
+  tw2:{...TAIWAN_SCHEDULE_DAYS.tw2,label:'台灣祭 04/04 第二天'},
+  tw3:{...TAIWAN_SCHEDULE_DAYS.tw3,label:'台灣祭 04/05 第三天'}
+};
+const ALL_MERCH = [
+  ...MEGAPORT_MERCH.map(m=>({...m,tag:`大港祭 / ${m.tag}`})),
+  ...TAIWAN_MERCH.map(m=>({...m,tag:`台灣祭 / ${m.tag}`}))
+];
+const ALL_HOTELS = [
+  ...MEGAPORT_HOTELS.map(h=>({...h,city:'kaohsiung',desc:`【高雄大港祭】${h.desc}`})),
+  ...TAIWAN_HOTELS.map(h=>({...h,city:'pingtung',desc:`【屏東台灣祭】${h.desc}`}))
+];
+const ALL_VENDORS = [
+  ...MEGAPORT_VENDORS.map(v=>({...v,type:`大港祭｜${v.type}`})),
+  ...TAIWAN_VENDORS.map(v=>({...v,type:`台灣祭｜${v.type}`}))
+];
+MERCH = ALL_MERCH.map(m=>({...m}));
+HOTELS = ALL_HOTELS.map(h=>({...h}));
+VENDORS = ALL_VENDORS.map(v=>({...v}));
+
+const FESTIVAL_CONFIGS = {
+  all:{
+    title:'高屏祭總匯',
+    nav:'高屏祭總匯',
+    date:'2027 高屏祭總匯  ·  大港祭 03.20-03.21 / 台灣祭 04.03-04.05',
+    sub:'整合高雄大港祭與屏東台灣祭：行程表、周邊商品、交通資訊、飯店與美食市集一次看。',
+    place:'Kaohsiung Pier-2 / Kenting Dawan',
+    stages:MEGAPORT_STAGES,
+    scheduleDays:ALL_SCHEDULE_DAYS,
+    merch:ALL_MERCH,
+    hotels:ALL_HOTELS,
+    vendors:ALL_VENDORS,
+    maps:{shuttle:'圖十.jpg',transit:'圖十二.jpg',drive:'圖十一.jpg'}
+  },
+  megaport:{
+    title:'高雄大港祭',
+    nav:'高屏祭總匯',
+    date:'2027 高雄大港祭  ·  03.20 - 03.21',
+    sub:'以 2026 高雄大港祭資料為基礎校正，改為 2027/03/20、03/21 兩日版本。',
+    place:'Kaohsiung Pier-2 Art Center',
+    stages:MEGAPORT_STAGES,
+    scheduleDays:MEGAPORT_SCHEDULE_DAYS,
+    merch:MEGAPORT_MERCH,
+    hotels:MEGAPORT_HOTELS,
+    vendors:MEGAPORT_VENDORS,
+    maps:{shuttle:'圖十.jpg',transit:'圖十二.jpg',drive:'圖十一.jpg'}
+  },
+  taiwan:{
+    title:'屏東台灣祭',
+    nav:'台灣祭總匯',
+    date:'2027 屏東台灣祭  ·  04.03 - 04.05',
+    sub:'以屏東縣政府 2026 台灣祭公開資料與你提供的三日行程圖延伸，整理為 2027 墾丁大灣版本。',
+    place:'Kenting Dawan Recreation Area',
+    stages:TAIWAN_STAGES,
+    scheduleDays:TAIWAN_SCHEDULE_DAYS,
+    merch:TAIWAN_MERCH,
+    hotels:TAIWAN_HOTELS,
+    vendors:TAIWAN_VENDORS,
+    maps:{shuttle:'圖十四.png',transit:'圖十四.png',drive:'圖十三.jpg'}
+  }
+};
+
+const FORUM_POSTS = [
+  {id:1,cat:'carpool',title:'03.20 台南→高雄 找2人共乘',author:'南部人A',avatar:'南',time:'1小時前',replies:8,body:'我是從台南出發，早上8點左右出發，如果有人想共乘請留言！一人250元，含停車費。'},
+  {id:2,cat:'ticket',title:'多一張全票，面交高雄',author:'票券轉讓熊',avatar:'轉',time:'3小時前',replies:4,body:'購買過多一張，原價轉讓，不加價。可面交高雄三多商圈。'},
+  {id:3,cat:'review',title:'大港2025心得分享｜第一次參加超感動',author:'初心者',avatar:'初',time:'昨天',replies:21,body:'去年第一次參加大港開唱，從第一個表演看到最後，雖然腳很痠但整個人充滿能量！今年決定再去！'},
+  {id:4,cat:'team',title:'找3人一起訂城市商旅真愛館分攤',author:'省錢達人',avatar:'省',time:'2天前',replies:13,body:'想找3人一起訂四人房，含早餐一晚才600多元，有意願者請留言'},
+  {id:5,cat:'carpool',title:'03.21 從高鐵左營站開車去會場 可帶2人',author:'高雄司機',avatar:'司',time:'3天前',replies:6,body:'我住高雄，有車，可以帶2個人一起去，早上9點從左營出發，不收費，一起去就好！'},
+  {id:6,cat:'review',title:'請問 BAND-MAID 表演大概在哪個時間段？',author:'日本樂迷',avatar:'日',time:'3天前',replies:15,body:'超期待 BAND-MAID！有人知道大概幾點開始表演嗎？想確認我能否趕到。'},
+];
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// STATE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+const DB_KEY = 'kp_festival_db_v2';
+const DEFAULT_COMMENTS = [
+  '我也想共乘！',
+  '有興趣，可以私訊嗎？',
+  '感謝分享！',
+  '這個好，+1！'
+];
+function seedForumPosts(){
+  return FORUM_POSTS.map(p=>({
+    ...p,
+    comments:Array.from({length:p.replies},(_,i)=>({
+      id:p.id*100+i,
+      user:`樂迷${i+1}`,
+      avatar:'留',
+      text:DEFAULT_COMMENTS[i%DEFAULT_COMMENTS.length],
+      time:`${i+1}小時前`
+    }))
+  }));
+}
+function createInitialDB(){
+  return {
+    users:[],
+    selectedBands:[],
+    selectedBandsByDay:{day1:[],day2:[],tw1:[],tw2:[],tw3:[]},
+    scheduleDay:'day1',
+    currentFestival:'all',
+    forumPosts:seedForumPosts(),
+    reviews:Object.fromEntries(VENDORS.map(v=>[v.id,[...v.reviews]])),
+    reviewsByFestival:{
+      all:Object.fromEntries(ALL_VENDORS.map(v=>[v.id,[...v.reviews]])),
+      megaport:Object.fromEntries(MEGAPORT_VENDORS.map(v=>[v.id,[...v.reviews]])),
+      taiwan:Object.fromEntries(TAIWAN_VENDORS.map(v=>[v.id,[...v.reviews]]))
+    },
+    inventory:MERCH.map(m=>({...m})),
+    inventoryByFestival:{
+      all:ALL_MERCH.map(m=>({...m})),
+      megaport:MEGAPORT_MERCH.map(m=>({...m})),
+      taiwan:TAIWAN_MERCH.map(m=>({...m}))
+    },
+    cart:[],
+    cartsByFestival:{all:[],megaport:[],taiwan:[]},
+    orders:[],
+    ordersByFestival:{all:[],megaport:[],taiwan:[]},
+    favorites:{},
+    lowStockAlerts:[],
+    vendorPhotos:{},
+    vendorPhotosByFestival:{all:{},megaport:{},taiwan:{}},
+    hotelReviews:{}
+  };
+}
+function loadDB(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(DB_KEY)||'null');
+    if(!saved) return createInitialDB();
+    // 自動清除編碼壞掉（含連續問號）的 adminContent 快取，避免問號蓋掉乾淨預設值
+    if(saved.adminContent){
+      try{
+        if(/\?{2,}/.test(JSON.stringify(saved.adminContent))) delete saved.adminContent;
+      }catch(_){ }
+    }
+    const base=createInitialDB();
+    return {...base,...saved};
+  }catch(e){
+    return createInitialDB();
+  }
+}
+function saveDB(){
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(db));
+  }catch(e){
+    console.warn('localStorage 已滿，照片改僅存資料庫',e);
+    try{
+      const slim=JSON.parse(JSON.stringify(db));
+      if(slim.vendorPhotosByFestival) slim.vendorPhotosByFestival={};
+      if(slim.vendorPhotos) slim.vendorPhotos={};
+      localStorage.setItem(DB_KEY,JSON.stringify(slim));
+    }catch(_){/* 仍失敗就放棄本機快取，資料已同步到資料庫 */}
+  }
+}
+const db = loadDB();
+function migrateTransportMaps(){
+  const replacements={
+    '圖三.png':'圖十.jpg',
+    '圖四.png':'圖十二.jpg',
+    '圖五.png':'圖十一.jpg',
+    '台灣祭接駁車.jpg':'圖十四.png',
+    '台灣祭停車場.jpg':'圖十三.jpg'
+  };
+  db.adminTransport=db.adminTransport||{};
+  let changed=false;
+  Object.entries(db.adminTransport).forEach(([key,value])=>{
+    if(replacements[value]){
+      db.adminTransport[key]=replacements[value];
+      changed=true;
+    }
+  });
+  if(db.transportMapVersion!=='20260610-taiwan-shuttle-v2'){
+    db.adminTransport.mapTaiwanShuttle='圖十四.png';
+    db.transportMapVersion='20260610-taiwan-shuttle-v2';
+    changed=true;
+  }
+  if(changed) saveDB();
+}
+migrateTransportMaps();
+function applyFestivalData(festival){
+  const cfg=FESTIVAL_CONFIGS[festival] || FESTIVAL_CONFIGS.megaport;
+  SCHEDULE_DAYS=cfg.scheduleDays;
+  STAGES=cfg.stages;
+  MERCH=cfg.merch.map(m=>({...m}));
+  HOTELS=cfg.hotels.map(h=>({...h}));
+  VENDORS=cfg.vendors.map(v=>({...v}));
+  BANDS=SCHEDULE_DAYS[Object.keys(SCHEDULE_DAYS)[0]].bands;
+}
+function hasGarbledText(obj){
+  // 偵測物件 JSON 化後是否含有亂碼問號序列（連續2個以上問號 = 編碼壞掉的中文）
+  try{
+    const s=JSON.stringify(obj);
+    return /\?{2,}/.test(s);
+  }catch(e){ return false; }
+}
+function applyAdminContent(){
+  const admin=db.adminContent||{};
+  if(admin.scheduleDays && !hasGarbledText(admin.scheduleDays)) SCHEDULE_DAYS=admin.scheduleDays;
+  if(admin.hotels && !hasGarbledText(admin.hotels)) HOTELS=admin.hotels;
+  if(admin.vendors && !hasGarbledText(admin.vendors)) VENDORS=admin.vendors;
+  db.adminTransport=db.adminTransport||admin.transport||{};
+  normalizeHotelData();
+}
+function inferHotelCity(hotel){
+  const text=`${hotel.name||''} ${hotel.desc||''} ${hotel.official||''}`;
+  if(Number(hotel.id)>=100 || /屏東|墾丁|恆春|南灣|船帆石|大灣|台灣祭|kenting|gloria|bayforest|chateau/i.test(text)) return 'pingtung';
+  return 'kaohsiung';
+}
+function inferHotelTier(hotel){
+  if(hotel.tier) return hotel.tier;
+  const price=parseInt(hotel.price)||0;
+  if(price>=4200) return 'luxury';
+  if(price>=2600) return 'mid';
+  return 'budget';
+}
+function normalizeHotelData(){
+  let changed=false;
+  HOTELS=HOTELS.map(h=>({
+    ...h,
+    city:h.city||(changed=true,inferHotelCity(h)),
+    tier:h.tier||(changed=true,inferHotelTier(h))
+  }));
+  return changed;
+}
+function persistAdminContent(){
+  db.adminContent={
+    scheduleDays:SCHEDULE_DAYS,
+    hotels:HOTELS,
+    vendors:VENDORS,
+    transport:db.adminTransport||{}
+  };
+  saveDB();
+  syncToServer('admin_content',{festival:currentFestival,content:db.adminContent}).catch(()=>{});
+}
+function ensureFestivalStores(){
+  db.inventoryByFestival=db.inventoryByFestival||{};
+  db.reviewsByFestival=db.reviewsByFestival||{};
+  db.cartsByFestival=db.cartsByFestival||{};
+  db.ordersByFestival=db.ordersByFestival||{};
+  db.vendorPhotosByFestival=db.vendorPhotosByFestival||{};
+  Object.keys(FESTIVAL_CONFIGS).forEach(key=>{
+    const cfg=FESTIVAL_CONFIGS[key];
+    db.inventoryByFestival[key]=db.inventoryByFestival[key]||cfg.merch.map(m=>({...m}));
+    db.reviewsByFestival[key]=db.reviewsByFestival[key]||Object.fromEntries(cfg.vendors.map(v=>[v.id,[...v.reviews]]));
+    db.cartsByFestival[key]=db.cartsByFestival[key]||[];
+    db.ordersByFestival[key]=db.ordersByFestival[key]||[];
+    db.vendorPhotosByFestival[key]=db.vendorPhotosByFestival[key]||{};
+  });
+}
+let currentUser = null;
+let loginMode = 'login';
+let selectedRole = 'user';
+let currentFestival = 'all';
+ensureFestivalStores();
+applyFestivalData(currentFestival);
+applyAdminContent();
+let currentScheduleDay = db.scheduleDay && SCHEDULE_DAYS[db.scheduleDay] ? db.scheduleDay : 'day1';
+BANDS = SCHEDULE_DAYS[currentScheduleDay].bands;
+STAGES = getStagesForDay(currentScheduleDay);
+const initialBandIds = new Set(BANDS.map(b=>b.id));
+let selectedBands = new Set(((db.selectedBandsByDay&&db.selectedBandsByDay[currentScheduleDay]) || db.selectedBands || []).filter(id=>initialBandIds.has(id)));
+let forumPosts = db.forumPosts||seedForumPosts();
+let currentForum = 'all';
+let currentForumPost = null;
+let reviews = db.reviewsByFestival[currentFestival]||Object.fromEntries(VENDORS.map(v=>[v.id,[...v.reviews]]));
+let inventory = db.inventoryByFestival[currentFestival]||MERCH.map(m=>({...m}));
+let cart = db.cartsByFestival[currentFestival]||[];
+let orders = db.ordersByFestival[currentFestival]||[];
+let vendorPhotos = db.vendorPhotosByFestival[currentFestival]||{};
+let hotelReviews = db.hotelReviews||{};
+let starSelected = {};
+let vendorMenuLoadStarted = {};
+function persistSelectedBands(){
+  db.selectedBandsByDay=db.selectedBandsByDay||{day1:[],day2:[],tw1:[],tw2:[],tw3:[]};
+  db.selectedBandsByDay[currentScheduleDay]=[...selectedBands];
+  db.scheduleDay=currentScheduleDay;
+  db.currentFestival=currentFestival;
+  saveDB();
+}
+function persistForum(){db.forumPosts=forumPosts;saveDB();}
+function persistReviews(){db.reviewsByFestival=db.reviewsByFestival||{};db.reviewsByFestival[currentFestival]=reviews;db.reviews=reviews;saveDB();syncToServer('reviews',{festival:currentFestival,reviews}).catch(()=>{});}
+function persistInventory(){db.inventoryByFestival=db.inventoryByFestival||{};db.inventoryByFestival[currentFestival]=inventory;db.inventory=inventory;saveDB();}
+function persistCart(){db.cartsByFestival=db.cartsByFestival||{};db.cartsByFestival[currentFestival]=cart;db.cart=cart;saveDB();updateCartCount();}
+function persistOrders(){db.ordersByFestival=db.ordersByFestival||{};db.ordersByFestival[currentFestival]=orders;db.orders=orders;saveDB();}
+function persistVendorPhotos(){db.vendorPhotosByFestival=db.vendorPhotosByFestival||{};db.vendorPhotosByFestival[currentFestival]=vendorPhotos;db.vendorPhotos=vendorPhotos;saveDB();}
+function persistHotelReviews(){db.hotelReviews=hotelReviews;saveDB();}
+function getVendorServerKey(v,index){
+  return `${currentFestival}:${v.id}:${index}`;
+}
+function applyVendorMenuSnapshot(menus=[]){
+  if(!Array.isArray(menus) || !menus.length) return false;
+  let changed=false;
+  menus.forEach(menu=>{
+    // 優先用穩定的 vendor id 比對（跨電腦可靠），找不到才退回 key 比對
+    const fid=String(menu.vendor_frontend_id||'');
+    let vendor=fid?VENDORS.find(v=>String(v.id)===fid):null;
+    if(!vendor){
+      const key=String(menu.vendor_key||'');
+      vendor=VENDORS.find((v,i)=>getVendorServerKey(v,i)===key);
+    }
+    if(!vendor) return;
+    // 文字若編碼壞掉（含連續問號）則保留乾淨預設值，不覆蓋
+    const nameOk=menu.vendor_name && !/\?{2,}/.test(menu.vendor_name);
+    const typeOk=menu.food_type && !/\?{2,}/.test(menu.food_type);
+    const descOk=menu.description && !/\?{2,}/.test(menu.description);
+    if(nameOk) vendor.name=menu.vendor_name;
+    if(typeOk) vendor.type=menu.food_type;
+    if(descOk) vendor.desc=menu.description;
+    // 照片不受文字編碼影響，只要有就載入
+    if(menu.photo_data){
+      vendorPhotos[vendor.id]=menu.photo_data;
+      changed=true;
+    }
+  });
+  if(changed){
+    db.vendorPhotosByFestival=db.vendorPhotosByFestival||{};
+    db.vendorPhotosByFestival[currentFestival]=vendorPhotos;
+    saveDB();
+  }
+  return changed;
+}
+async function loadSharedVendorMenus(){
+  if(location.protocol==='file:') return false;
+  try{
+    const res=await syncToServer('get_vendor_menus',{festival:currentFestival});
+    // 連線本身失敗（api 回傳 ok:false 或沒有 menus 欄位）→ 視為失敗，可重試
+    if(!res || res.ok===false) return false;
+    applyVendorMenuSnapshot(res.menus||[]);
+    // 只重畫畫面，不再呼叫會重觸發載入的 renderFood
+    renderFoodGridOnly();
+    return true; // 連線成功（不論有無照片）
+  }catch(e){
+    return false; // 連線異常，下次重試
+  }
+}
+// 只重畫美食卡片，不觸發任何載入邏輯（避免遞迴）
+function renderFoodGridOnly(){
+  if(!document.getElementById('page-food')?.classList.contains('active')) return;
+  if(typeof renderFood==='function'){
+    const flag=vendorMenuLoadStarted[currentFestival];
+    vendorMenuLoadStarted[currentFestival]=true; // 暫時鎖住，避免 renderFood 內又觸發載入
+    renderFood();
+    vendorMenuLoadStarted[currentFestival]=flag;
+  }
+}
+function syncVendorMenuToServer(vendor, photo){
+  const index=VENDORS.indexOf(vendor);
+  if(index<0) return Promise.resolve({ok:false});
+  return syncToServer('save_vendor_menu',{
+    festival:currentFestival,
+    updatedBy:currentUser?.name||'shopper',
+    vendor:{
+      key:getVendorServerKey(vendor,index),
+      id:String(vendor.id),
+      name:vendor.name,
+      type:vendor.type,
+      desc:vendor.desc,
+      ...(photo!==undefined?{photo}: {})
+    }
+  });
+}
+function userKey(){
+  return currentUser?.id ? String(currentUser.id) : (currentUser?.name || '');
+}
+function getUserFavorites(){
+  db.favorites=db.favorites||{};
+  const key=userKey();
+  if(!key) return {merch:[],hotels:[]};
+  db.favorites[key]=db.favorites[key]||{merch:[],hotels:[]};
+  db.favorites[key].merch=db.favorites[key].merch||[];
+  db.favorites[key].hotels=db.favorites[key].hotels||[];
+  return db.favorites[key];
+}
+function isFavorite(type,id){
+  return getUserFavorites()[type]?.includes(id);
+}
+function toggleFavorite(type,id){
+  if(!currentUser){showLogin('login');return;}
+  const fav=getUserFavorites();
+  const list=fav[type];
+  const idx=list.indexOf(id);
+  if(idx>=0) list.splice(idx,1);
+  else list.push(id);
+  saveDB();
+  if(type==='merch'){
+    const item=inventory.find(m=>m.id===id);
+    if(item && item.left<10 && item.left>0) notifyLowStockFavorites(item,true);
+    renderMerch();
+  }
+  if(type==='hotels') renderHotels('all');
+}
+function addLowStockNotice(user,item){
+  const subject=`${FESTIVAL_CONFIGS[currentFestival].title} 收藏周邊低庫存提醒：${item.name}`;
+  const body=`${user.name||'樂迷'} 你好：\n\n你收藏的周邊「${item.name}」目前只剩 ${item.left} 個。\n如果想購買，建議盡快完成訂單。\n\n${FESTIVAL_CONFIGS[currentFestival].title}`;
+  db.lowStockAlerts=db.lowStockAlerts||[];
+  const key=String(user.id||user.name||'');
+  db.lowStockAlerts.push({userKey:key,productId:item.id,productName:item.name,left:item.left,subject,body,createdAt:new Date().toISOString(),festival:currentFestival});
+  saveDB();
+  if(currentUser && userKey()===key) alert(`收藏提醒：${item.name} 目前只剩 ${item.left} 個，要買要快。`);
+}
+function notifyLowStockFavorites(item,openForCurrent=false){
+  if(!item || item.left>=10 || item.left<=0) return;
+  db.favorites=db.favorites||{};
+  const notified=new Set((db.lowStockAlerts||[])
+    .filter(a=>a.productId===item.id && a.left===item.left)
+    .map(a=>a.userKey||a.to));
+  Object.entries(db.favorites).forEach(([key,fav])=>{
+    if(!(fav.merch||[]).includes(item.id) || notified.has(key)) return;
+    const user=(db.users||[]).find(u=>String(u.id)===key||u.name===key) || (userKey()===key?currentUser:{id:key,name:key});
+    addLowStockNotice(user,item);
+  });
+}
+function notifyAllLowStockFavorites(){
+  inventory.filter(m=>m.left<10 && m.left>0).forEach(m=>notifyLowStockFavorites(m,false));
+}
+function getOrderedQtyByProduct(){
+  return (orders||[]).reduce((acc,order)=>{
+    (order.items||[]).forEach(item=>{
+      acc[item.id]=(acc[item.id]||0)+(parseInt(item.qty)||0);
+    });
+    return acc;
+  },{});
+}
+function reconcileInventoryFromOrders(){
+  const ordered=getOrderedQtyByProduct();
+  let changed=false;
+  inventory=inventory.map(item=>{
+    const base=MERCH.find(m=>m.id===item.id);
+    if(!base) return item;
+    const expectedLeft=Math.max(0,base.left-(ordered[item.id]||0));
+    if(item.left>expectedLeft){
+      changed=true;
+      return {...item,left:expectedLeft};
+    }
+    return item;
+  });
+  if(changed) persistInventory();
+}
+async function syncToServer(action,payload){
+  if(location.protocol==='file:') return {ok:false,message:'需要用 PHP 伺服器開啟才會連線資料庫'};
+  const res=await fetch('api.php',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action,...payload})
+  });
+  return res.json();
+}
+function saveFestivalRuntime(){
+  db.currentFestival=currentFestival;
+  db.inventoryByFestival[currentFestival]=inventory;
+  db.reviewsByFestival[currentFestival]=reviews;
+  db.cartsByFestival[currentFestival]=cart;
+  db.ordersByFestival[currentFestival]=orders;
+  db.vendorPhotosByFestival[currentFestival]=vendorPhotos;
+  saveDB();
+}
+function loadFestivalRuntime(){
+  ensureFestivalStores();
+  reviews=db.reviewsByFestival[currentFestival]||Object.fromEntries(VENDORS.map(v=>[v.id,[...v.reviews]]));
+  inventory=db.inventoryByFestival[currentFestival]||MERCH.map(m=>({...m}));
+  cart=db.cartsByFestival[currentFestival]||[];
+  orders=db.ordersByFestival[currentFestival]||[];
+  vendorPhotos=db.vendorPhotosByFestival[currentFestival]||{};
+}
+function refreshFestivalUi(){
+  const cfg=FESTIVAL_CONFIGS[currentFestival];
+  const navLogo=document.querySelector('.nav-logo');
+  if(navLogo) navLogo.textContent=cfg.nav;
+  const date=document.getElementById('hero-date');
+  const title=document.getElementById('hero-title-main');
+  const sub=document.getElementById('hero-sub');
+  if(date) date.textContent=cfg.date;
+  if(title) title.textContent=cfg.title;
+  if(sub) sub.textContent=cfg.sub;
+  const statNums=document.querySelectorAll('.hero-stats .stat-n');
+  if(statNums[0]) statNums[0].textContent='220+';
+  if(statNums[1]) statNums[1].textContent='15';
+  if(statNums[2]) statNums[2].textContent=String(VENDORS.length);
+  if(statNums[3]) statNums[3].textContent=String(HOTELS.length);
+  const shuttle=document.getElementById('map-shuttle');
+  const transit=document.getElementById('map-transit');
+  const drive=document.getElementById('map-drive');
+  const twShuttle=document.getElementById('map-taiwan-shuttle');
+  const twDrive=document.getElementById('map-taiwan-drive');
+  const adminTransport=db.adminTransport||{};
+  if(shuttle) shuttle.src=adminTransport.mapShuttle||cfg.maps.shuttle;
+  if(transit) transit.src=adminTransport.mapTransit||cfg.maps.transit;
+  if(drive) drive.src=adminTransport.mapDrive||cfg.maps.drive;
+  if(twShuttle) twShuttle.src=adminTransport.mapTaiwanShuttle||'圖十四.png';
+  if(twDrive) twDrive.src=adminTransport.mapTaiwanDrive||'圖十三.jpg';
+  updateCartCount();
+}
+function switchFestival(festival){
+  if(!FESTIVAL_CONFIGS[festival] || festival===currentFestival) return;
+  persistSelectedBands();
+  saveFestivalRuntime();
+  currentFestival=festival;
+  applyFestivalData(currentFestival);
+  loadFestivalRuntime();
+  const firstDay=Object.keys(SCHEDULE_DAYS)[0];
+  currentScheduleDay=SCHEDULE_DAYS[db.scheduleDay]?db.scheduleDay:firstDay;
+  if(!SCHEDULE_DAYS[currentScheduleDay]) currentScheduleDay=firstDay;
+  BANDS=SCHEDULE_DAYS[currentScheduleDay].bands;
+  const dayIds=new Set(BANDS.map(b=>b.id));
+  selectedBands=new Set(((db.selectedBandsByDay&&db.selectedBandsByDay[currentScheduleDay]) || []).filter(id=>dayIds.has(id)));
+  db.currentFestival=currentFestival;
+  db.scheduleDay=currentScheduleDay;
+  saveDB();
+  refreshFestivalUi();
+  const active=document.querySelector('.page.active')?.id?.replace('page-','')||'home';
+  goto(active);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// NAVIGATION
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+function goto(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  const el = document.getElementById('page-'+page);
+  if(el) el.classList.add('active');
+  const link = document.querySelector(`.nav-link[onclick*="'${page}'"]`);
+  if(link) link.classList.add('active');
+  window.scrollTo(0,0);
+  // Lazy render
+  if(page==='schedule') renderSchedule();
+  if(page==='merch') renderMerch();
+  if(page==='cart') renderCart();
+  if(page==='hotels') renderHotels('all');
+  if(page==='food') renderFood();
+  if(page==='forum') renderForum();
+  if(page==='favorites') renderFavorites();
+  if(page==='dashboard') renderDashboard();
+  closeModal('modal-post');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// SCHEDULE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+const TOTAL_MIN = 600; // default: 12:00 to 22:00
+const PX_PER_MIN = 2.25;
+const SCHEDULE_BOTTOM_PAD = 88;
+function getScheduleTotalMin(){
+  return Math.max(600,...BANDS.map(b=>b.endMin||0));
+}
+function minToTime(m){
+  const h = 12 + Math.floor(m/60);
+  const mm = m%60;
+  return `${h}:${mm.toString().padStart(2,'0')}`;
+}
+function getStagesForDay(dayKey=currentScheduleDay){
+  return String(dayKey).startsWith('tw') ? TAIWAN_STAGES : MEGAPORT_STAGES;
+}
+function getDayExportSubtitle(dayKey=currentScheduleDay){
+  return String(dayKey).startsWith('tw')
+    ? '2027.04.03 - 04.05  Kenting Dawan Recreation Area'
+    : '2027.03.20 - 03.21  Kaohsiung Pier-2 Art Center';
+}
+function jsArg(value){
+  return `'${String(value).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}'`;
+}
+function canPlanSchedule(){
+  return !currentUser || currentUser.role==='user';
+}
+function switchScheduleDay(day){
+  if(!SCHEDULE_DAYS[day] || currentScheduleDay===day) return;
+  persistSelectedBands();
+  currentScheduleDay=day;
+  BANDS=SCHEDULE_DAYS[currentScheduleDay].bands;
+  STAGES=getStagesForDay(currentScheduleDay);
+  const dayIds=new Set(BANDS.map(b=>b.id));
+  selectedBands=new Set(((db.selectedBandsByDay&&db.selectedBandsByDay[currentScheduleDay]) || []).filter(id=>dayIds.has(id)));
+  db.scheduleDay=currentScheduleDay;
+  saveDB();
+  renderSchedule();
+}
+function renderScheduleDayTabs(){
+  const tabs=document.getElementById('schedule-day-tabs');
+  if(!tabs) return;
+  tabs.innerHTML=Object.entries(SCHEDULE_DAYS).map(([key,day])=>
+    `<button class="schedule-day-btn ${key===currentScheduleDay?'active':''}" onclick="switchScheduleDay(${jsArg(key)})">${day.label}</button>`
+  ).join('');
+}
+function renderSchedule(){
+  const planning = canPlanSchedule();
+  const dayMeta = SCHEDULE_DAYS[currentScheduleDay];
+  STAGES=getStagesForDay(currentScheduleDay);
+  renderScheduleDayTabs();
+  const myBox = document.querySelector('#page-schedule .my-schedule');
+  const preview = document.getElementById('export-preview');
+  const note = document.getElementById('schedule-role-note');
+  const desc = document.getElementById('schedule-desc');
+  document.querySelectorAll('.schedule-day-btn').forEach(btn=>btn.classList.toggle('active',btn.textContent===dayMeta.label));
+  if(myBox) myBox.style.display = planning ? 'block' : 'none';
+  if(preview && !planning) preview.classList.remove('show');
+  if(note) note.classList.toggle('show',!planning);
+  if(desc) desc.textContent = planning ? '樂迷可點選想聽的樂團，系統自動偵測衝堂，產出你的個人行程表' : '目前身分只能查看完整舞台時刻表，不能加入或編輯個人行程';
+  // Header
+  const header = document.getElementById('schedule-header');
+  const stageSlotCount = 10;
+  const stageSlots = Array.from({length:stageSlotCount},(_,i)=>STAGES[i]||null);
+  const gridCols = `80px repeat(${stageSlotCount}, minmax(126px,1fr))`;
+  header.style.gridTemplateColumns = gridCols;
+  header.innerHTML = `<div class="sched-time-col">時間</div>`
+    + stageSlots.map(s=>s?`<div class="stage-header"><span class="stage-dot" style="background:${s.color}"></span>${s.name}</div>`:`<div class="stage-header"></div>`).join('');
+  // Legend
+  const legend = document.getElementById('schedule-legend');
+  legend.innerHTML = STAGES.map(s=>`<div class="legend-item"><div class="legend-dot" style="background:${s.color}"></div>${s.name}</div>`).join('');
+  // Body
+  const body = document.getElementById('schedule-body');
+  body.style.gridTemplateColumns = gridCols;
+  const totalMin = getScheduleTotalMin();
+  const timeH = totalMin * PX_PER_MIN;
+  // Time labels
+  let timeHtml = '<div class="time-labels">';
+  for(let m=0;m<=totalMin;m+=60){
+    timeHtml += `<div class="time-label" style="height:${m<totalMin?60*PX_PER_MIN:SCHEDULE_BOTTOM_PAD}px">${minToTime(m)}</div>`;
+  }
+  timeHtml += '</div>';
+  // Stage columns
+  let stagesHtml = stageSlots.map((s,si)=>{
+    let bandsHtml = '';
+    // grid lines
+    for(let m=0;m<=totalMin;m+=10){
+      bandsHtml += `<div class="time-grid-line" style="top:${m*PX_PER_MIN}px;opacity:${m%60===0?1:.45}"></div>`;
+    }
+    if(s) BANDS.filter(b=>b.stage===si).forEach(b=>{
+      const top = b.startMin * PX_PER_MIN;
+      const height = (b.endMin - b.startMin) * PX_PER_MIN;
+      const sel = selectedBands.has(b.id)?'selected':'';
+      const conf = isConflictBand(b)?'conflict':'';
+      const alpha = b.endMin-b.startMin < 30 ? 0.85 : 1;
+      bandsHtml += `
+        <div class="band-block ${sel} ${conf} ${planning?'':'readonly'}" id="band-${b.id}"
+          style="top:${top}px;height:${height}px;background:${s.color}22;border-color:${sel?'#fff':s.color+'66'};opacity:${conf?0.4:1}"
+          onclick="${planning?`toggleBand(${jsArg(b.id)})`:''}">
+          <div class="band-name" style="color:${s.color}">${b.name}</div>
+          <div class="band-time">${minToTime(b.startMin)}–${minToTime(b.endMin)}</div>
+          ${b.note?`<div class="band-badge">${b.note}</div>`:''}
+        </div>`;
+    });
+    return `<div class="stage-col" style="height:${timeH+SCHEDULE_BOTTOM_PAD}px">${bandsHtml}</div>`;
+  }).join('');
+  body.innerHTML = timeHtml + stagesHtml;
+  renderMySchedule();
+}
+function isConflictBand(b){
+  for(const sid of selectedBands){
+    const sel = BANDS.find(x=>x.id===sid);
+    if(!sel || sel.id===b.id) continue;
+    if(b.startMin < sel.endMin && b.endMin > sel.startMin) return true;
+  }
+  return false;
+}
+function toggleBand(id){
+  if(!canPlanSchedule()){alert('此身分只能查看行程表，不能排行程。');return;}
+  if(isConflictBand(BANDS.find(b=>b.id===id)) && !selectedBands.has(id)){
+    alert('⚠️ 此樂團與已選的時間衝突！'); return;
+  }
+  if(selectedBands.has(id)) selectedBands.delete(id);
+  else selectedBands.add(id);
+  persistSelectedBands();
+  renderSchedule();
+}
+function renderMySchedule(){
+  const sorted = [...selectedBands].map(id=>BANDS.find(b=>b.id===id)).filter(Boolean).sort((a,b)=>a.startMin-b.startMin);
+  const list = document.getElementById('selected-list');
+  const count = document.getElementById('selected-count');
+  count.textContent = sorted.length;
+  if(sorted.length===0){list.innerHTML='<div class="empty-state">點選下方樂團加入行程</div>';return;}
+  list.innerHTML = sorted.map(b=>{
+    const s = STAGES[b.stage];
+    return `<div class="selected-item">
+      <div class="stage-pip" style="background:${s.color}"></div>
+      <div style="flex:1"><div style="font-weight:700;font-size:.88rem">${b.name}</div>
+      <div style="font-size:.75rem;color:var(--muted)">${s.name} · ${minToTime(b.startMin)} – ${minToTime(b.endMin)}</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleBand(${jsArg(b.id)})">移除</button></div>`;
+  }).join('');
+  // Check conflicts in selected
+  let conflicts = 0;
+  const arr = [...selectedBands].map(id=>BANDS.find(b=>b.id===id)).filter(Boolean);
+  for(let i=0;i<arr.length;i++) for(let j=i+1;j<arr.length;j++){
+    if(arr[i].startMin<arr[j].endMin&&arr[i].endMin>arr[j].startMin) conflicts++;
+  }
+  const warn = document.getElementById('conflict-warn');
+  document.getElementById('conflict-count').textContent = conflicts;
+  warn.style.display = conflicts>0?'block':'none';
+}
+function clearSchedule(){selectedBands.clear();persistSelectedBands();renderSchedule();}
+function exportSchedule(){
+  if(!canPlanSchedule()){alert('此身分只能查看行程表，不能匯出個人排程。');return;}
+  if(selectedBands.size===0){alert('請先選擇至少一個樂團！');return;}
+  const prev = document.getElementById('export-preview');
+  prev.classList.add('show');
+  const canvas = document.getElementById('schedule-canvas');
+  const ctx = canvas.getContext('2d');
+  const sorted = [...selectedBands].map(id=>BANDS.find(b=>b.id===id)).filter(Boolean).sort((a,b)=>a.startMin-b.startMin);
+  const W=1200,H=170+sorted.length*92+70;
+  canvas.width=W*2;canvas.height=H*2;
+  canvas.style.height=Math.min(H,760)+'px';
+  canvas.style.maxHeight='760px';
+  ctx.setTransform(2,0,0,2,0,0);
+  const grad=ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#0B0B16');grad.addColorStop(1,'#15111F');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,45,120,0.18)'; ctx.beginPath(); ctx.arc(1040,40,240,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#FFFFFF'; ctx.font='800 34px "Noto Sans TC", sans-serif'; ctx.textAlign='left';
+  ctx.fillText(`高屏祭總匯｜我的行程表 ${SCHEDULE_DAYS[currentScheduleDay].label}`,52,62);
+  ctx.fillStyle='rgba(255,255,255,0.62)'; ctx.font='16px "Space Mono", monospace';
+  ctx.fillText(getDayExportSubtitle(),54,94);
+  ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fillRect(52,122,W-104,1);
+  sorted.forEach((b,i)=>{
+    const s=STAGES[b.stage];
+    const y=152+i*92;
+    ctx.fillStyle='rgba(255,255,255,0.055)'; ctx.beginPath();
+    roundRect(ctx,52,y,W-104,72,12); ctx.fill();
+    ctx.fillStyle=s.color; ctx.beginPath(); roundRect(ctx,52,y,8,72,6); ctx.fill();
+    ctx.fillStyle=s.color+'22'; ctx.beginPath(); roundRect(ctx,82,y+16,110,40,999); ctx.fill();
+    ctx.fillStyle=s.color; ctx.font='700 18px "Space Mono", monospace'; ctx.textAlign='center';
+    ctx.fillText(`${minToTime(b.startMin)}`,137,y+41);
+    ctx.fillStyle='#fff'; ctx.font='800 23px "Noto Sans TC", sans-serif'; ctx.textAlign='left';
+    ctx.fillText(b.name,220,y+31);
+    ctx.fillStyle='rgba(255,255,255,0.58)'; ctx.font='15px "Noto Sans TC", sans-serif';
+    ctx.fillText(`${s.name} / ${minToTime(b.startMin)} - ${minToTime(b.endMin)} / ${b.note||'LIVE'}`,220,y+55);
+  });
+  ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.font='14px "Noto Sans TC", sans-serif'; ctx.textAlign='right';
+  ctx.fillText('匯出時間 ' + new Date().toLocaleString('zh-TW'), W-52, H-34);
+  prev.scrollIntoView({behavior:'smooth'});
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
+  ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);
+  ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);
+  ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);
+  ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+function downloadSchedule(){
+  const canvas=document.getElementById('schedule-canvas');
+  const a=document.createElement('a');a.download='高屏祭我的行程表.png';
+  a.href=canvas.toDataURL('image/png');a.click();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// MERCH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderMerch(){
+  reconcileInventoryFromOrders();
+  const grid=document.getElementById('merch-grid');
+  grid.innerHTML = inventory.map(m=>{
+    const pct = Math.round(m.left/m.total*100);
+    const isLow = pct<20 && m.left>0;
+    const isSold = m.left===0;
+    const fav = currentUser && isFavorite('merch',m.id);
+    return `<div class="merch-card">
+      <div class="merch-img">${m.emoji}
+        ${isSold?'<div class="merch-badge">已完售</div>':isLow?`<div class="merch-badge">僅剩 ${m.left}</div>`:''}
+      </div>
+      <div class="merch-body">
+        <div class="merch-tag">${m.tag}</div>
+        <div class="flex-between" style="gap:.75rem;align-items:flex-start">
+          <div class="merch-name">${m.name}</div>
+          <button class="favorite-btn ${fav?'active':''}" onclick="toggleFavorite('merch',${m.id})">${fav?'已收藏':'收藏'}</button>
+        </div>
+        <div class="merch-price">NT$${m.price}</div>
+        <div class="stock-bar-wrap">
+          <div class="stock-label"><span>庫存</span><span>${m.left}/${m.total}</span></div>
+          <div class="stock-bar"><div class="stock-fill" style="width:${pct}%;background:${isSold?'#FF2D78':isLow?'#F97316':'#22D3A0'}"></div></div>
+        </div>
+        <div class="sale-countdown">⏰ 開賣：${m.saleDate}</div>
+        <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" ${isSold||!m.onSale?'disabled style="opacity:.4;cursor:not-allowed"':''} onclick="addToCart(${m.id})">
+          ${isSold?'已完售':!m.onSale?'尚未開賣':'立即搶購'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function updateCartCount(){
+  const el=document.getElementById('cart-count');
+  if(!el) return;
+  const n=cart.reduce((sum,i)=>sum+i.qty,0);
+  el.textContent=n;
+  el.style.display=n?'flex':'none';
+}
+function addToCart(id){
+  const item=inventory.find(m=>m.id===id);
+  if(!item || item.left<=0 || !item.onSale){alert('此商品目前無法加入購物車');return;}
+  const row=cart.find(i=>i.id===id);
+  const currentQty=row?row.qty:0;
+  if(currentQty>=item.left){alert('購物車數量已達目前庫存上限');return;}
+  if(row) row.qty++;
+  else cart.push({id,qty:1});
+  persistCart();
+  alert('已加入購物車！可以點右上角「購物車」確認商品。');
+}
+function changeCartQty(id,delta){
+  const row=cart.find(i=>i.id===id);
+  const item=inventory.find(m=>m.id===id);
+  if(!row||!item) return;
+  row.qty=Math.max(0,Math.min(item.left,row.qty+delta));
+  cart=cart.filter(i=>i.qty>0);
+  persistCart();
+  renderCart();
+}
+function removeCartItem(id){
+  cart=cart.filter(i=>i.id!==id);
+  persistCart();
+  renderCart();
+}
+function getCartLines(){
+  reconcileInventoryFromOrders();
+  return cart.map(c=>{
+    const item=inventory.find(m=>m.id===c.id);
+    return item?{...item,qty:c.qty,subtotal:item.price*c.qty}:null;
+  }).filter(Boolean);
+}
+function renderCart(){
+  updateCartCount();
+  const box=document.getElementById('cart-items');
+  const summary=document.getElementById('cart-summary');
+  const success=document.getElementById('order-success');
+  if(success) success.classList.remove('show');
+  const lines=getCartLines();
+  if(!box||!summary) return;
+  if(lines.length===0){
+    box.innerHTML='<div class="empty-state">購物車目前沒有商品</div>';
+    summary.innerHTML='<div class="text-muted text-sm">請先到周邊商品頁加入商品。</div>';
+    return;
+  }
+  box.innerHTML=lines.map(i=>`
+    <div class="cart-line">
+      <div><strong>${i.emoji} ${i.name}</strong><div class="text-sm text-muted">NT$${i.price.toLocaleString()} / 庫存 ${i.left}</div></div>
+      <div class="cart-qty"><button class="icon-btn" onclick="changeCartQty(${i.id},-1)">−</button><span class="font-mono">${i.qty}</span><button class="icon-btn" onclick="changeCartQty(${i.id},1)">+</button></div>
+      <div class="font-mono">NT$${i.subtotal.toLocaleString()}</div>
+      <button class="btn btn-ghost btn-sm" onclick="removeCartItem(${i.id})">移除</button>
+    </div>`).join('');
+  const total=lines.reduce((s,i)=>s+i.subtotal,0);
+  summary.innerHTML=`
+    <div class="flex-between text-sm"><span>商品數量</span><strong>${lines.reduce((s,i)=>s+i.qty,0)} 件</strong></div>
+    <div class="flex-between mt1"><span>總金額</span><strong class="hotel-price">NT$${total.toLocaleString()}</strong></div>`;
+  document.getElementById('checkout-name').value=currentUser?.name||'';
+}
+function checkoutCart(){
+  const lines=getCartLines();
+  if(lines.length===0){alert('購物車沒有商品');return;}
+  const unavailable=lines.find(i=>i.qty>i.left);
+  if(unavailable){alert(`${unavailable.name} 庫存不足，請重新調整數量。`);return;}
+  const name=document.getElementById('checkout-name').value.trim();
+  if(!name){alert('請填寫購買者姓名');return;}
+  const order={
+    id:'KP'+Date.now(),
+    name,
+    festival:FESTIVAL_CONFIGS[currentFestival].title,
+    createdAt:new Date().toISOString(),
+    items:lines.map(i=>({id:i.id,name:i.name,price:i.price,qty:i.qty,subtotal:i.subtotal})),
+    total:lines.reduce((s,i)=>s+i.subtotal,0)
+  };
+  order.items.forEach(i=>{
+    const stock=inventory.find(m=>m.id===i.id);
+    if(stock) stock.left=Math.max(0,stock.left-i.qty);
+  });
+  orders.unshift(order);
+  cart=[];
+  persistInventory();persistOrders();persistCart();
+  reconcileInventoryFromOrders();
+  notifyAllLowStockFavorites();
+  syncToServer('add_order',{festival:currentFestival,order}).catch(()=>{});
+  renderMerch();
+  const success=document.getElementById('order-success');
+  document.getElementById('cart-items').innerHTML='<div class="empty-state">購物車目前沒有商品</div>';
+  document.getElementById('cart-summary').innerHTML='<div class="text-muted text-sm">訂單已成立，可回周邊商品頁確認庫存已更新。</div>';
+  success.innerHTML=`
+    <strong>購買完成！</strong><br>
+    訂單 ${order.id} 已成立。你可以在此下載 PDF 訂單明細。<br>
+    <button class="btn btn-gold btn-sm mt2" onclick="downloadOrderPdf('${order.id}')">⬇ 下載PDF</button>`;
+  success.classList.add('show');
+}
+function downloadOrderPdf(orderId){
+  const order=orders.find(o=>o.id===orderId);
+  if(!order) return;
+  const W=1240,H=1754;
+  const c=document.createElement('canvas');
+  c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.fillStyle='#FF2D78';x.fillRect(0,0,W,18);
+  x.fillStyle='#111827';x.font='700 54px "Noto Sans TC", sans-serif';x.fillText('高屏祭總匯 訂單明細',80,110);
+  x.fillStyle='#6B7280';x.font='28px "Noto Sans TC", sans-serif';x.fillText(`訂單編號 ${order.id}`,82,158);
+  x.fillText(`成立時間 ${new Date(order.createdAt).toLocaleString('zh-TW')}`,82,200);
+  x.fillStyle='#111827';x.font='700 34px "Noto Sans TC", sans-serif';x.fillText('購買者資料',80,290);
+  x.fillStyle='#374151';x.font='30px "Noto Sans TC", sans-serif';x.fillText(`姓名：${order.name}`,100,345);
+  x.fillStyle='#111827';x.font='700 34px "Noto Sans TC", sans-serif';x.fillText('商品明細',80,500);
+  let y=570;
+  x.fillStyle='#F3F4F6';x.fillRect(80,y-38,1080,58);
+  x.fillStyle='#111827';x.font='700 26px "Noto Sans TC", sans-serif';x.fillText('商品',105,y);x.fillText('數量',740,y);x.fillText('小計',940,y);
+  y+=62;
+  order.items.forEach(i=>{
+    x.fillStyle='#E5E7EB';x.fillRect(80,y+16,1080,1);
+    x.fillStyle='#111827';x.font='28px "Noto Sans TC", sans-serif';
+    x.fillText(i.name,105,y);
+    x.fillText(String(i.qty),760,y);
+    x.fillText(`NT$${i.subtotal.toLocaleString()}`,940,y);
+    y+=58;
+  });
+  x.fillStyle='#FF2D78';x.font='800 38px "Noto Sans TC", sans-serif';x.textAlign='right';
+  x.fillText(`總金額 NT$${order.total.toLocaleString()}`,1160,y+58);
+  x.fillStyle='#6B7280';x.font='24px "Noto Sans TC", sans-serif';
+  x.fillText('此 PDF 由高屏祭總匯網站產生，作為 Demo 訂單憑證。',1160,H-90);
+  const imgBytes=Uint8Array.from(atob(c.toDataURL('image/jpeg',0.94).split(',')[1]),ch=>ch.charCodeAt(0));
+  const enc=new TextEncoder();
+  const parts=[]; const offsets=[0]; let size=0;
+  const push=(part)=>{const bytes=typeof part==='string'?enc.encode(part):part;parts.push(bytes);size+=bytes.length;};
+  const obj=(n,body)=>{offsets[n]=size;push(`${n} 0 obj\n`);push(body);push('\nendobj\n');};
+  push('%PDF-1.4\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  offsets[4]=size;push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);push(imgBytes);push('\nendstream\nendobj\n');
+  const content='q 595 0 0 842 0 0 cm /Im0 Do Q';
+  obj(5,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xref=size;
+  push(`xref\n0 6\n0000000000 65535 f \n`);
+  for(let i=1;i<=5;i++) push(`${String(offsets[i]).padStart(10,'0')} 00000 n \n`);
+  push(`trailer << /Root 1 0 R /Size 6 >>\nstartxref\n${xref}\n%%EOF`);
+  const blob=new Blob(parts,{type:'application/pdf'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`${order.id}-order.pdf`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// TRANSPORT (tab)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+function switchTab(btn, panelId){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// HOTELS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+let hotelFilters={city:'all',tier:'all'};
+function renderHotels(){
+  const grid=document.getElementById('hotels-grid');
+  if(normalizeHotelData()) persistAdminContent();
+  const filtered = HOTELS.filter(h=>
+    (hotelFilters.city==='all'||h.city===hotelFilters.city) &&
+    (hotelFilters.tier==='all'||h.tier===hotelFilters.tier)
+  );
+  grid.innerHTML = filtered.map(h=>{
+    const fav = currentUser && isFavorite('hotels',h.id);
+    const userReviews=hotelReviews[h.id]||[];
+    return `<div class="hotel-card">
+      <div class="hotel-img" style="background:linear-gradient(135deg,var(--surface),var(--card2))">
+        ${h.emoji}
+        <div class="hotel-km">📍 距會場 ${h.dist}</div>
+      </div>
+      <div class="hotel-body">
+        <div class="flex-between" style="gap:.75rem;align-items:flex-start">
+          <div class="hotel-name">${h.name}</div>
+          <button class="favorite-btn ${fav?'active':''}" onclick="toggleFavorite('hotels',${h.id})">${fav?'已收藏':'收藏'}</button>
+        </div>
+        <div class="hotel-stars">${'★'.repeat(h.stars)}${'☆'.repeat(5-h.stars)}</div>
+        <div class="hotel-meta">
+          <span>⭐ ${h.rating}</span>
+          <span class="rooms-left">${h.roomsLeft===0?'已客滿':h.roomsLeft<=3?`🔴 僅剩 ${h.roomsLeft} 間`:`${h.roomsLeft} 間可訂`}</span>
+        </div>
+        <p class="text-sm text-muted" style="margin-bottom:.75rem">${h.desc}</p>
+        <div class="review-section" style="margin-bottom:.85rem">
+          <div class="hotel-review-title">旅客評價</div>
+          ${(h.reviewSamples||[]).map(t=>`<div class="review-item"><div class="review-header"><span class="reviewer">旅客評價</span><span class="review-stars">★★★★★</span></div><div class="review-text">${t}</div></div>`).join('')}
+          ${userReviews.map(r=>`<div class="review-item"><div class="review-header"><span class="reviewer">${r.user}</span><span class="review-stars">★★★★★</span></div><div class="review-text">${r.text}</div></div>`).join('')}
+          ${currentUser?`<div class="write-review">
+            <h4>留下飯店評價</h4>
+            <textarea class="review-input" id="hotel-review-${h.id}" rows="2" placeholder="分享住宿心得、交通方便度或服務感受..."></textarea>
+            <button class="btn btn-primary btn-sm" style="margin-top:.5rem" onclick="submitHotelReview(${h.id})">送出評價</button>
+          </div>`:`<div class="text-sm text-muted" style="padding:.5rem 0">登入後可以留下飯店評價</div>`}
+        </div>
+        <div class="flex-between">
+          <div><div class="hotel-price">NT$${h.price.toLocaleString()} <small>/ 晚</small></div></div>
+          <div class="hotel-actions">
+            <a class="btn btn-ghost btn-sm" href="${h.official}" target="_blank" rel="noopener">官網</a>
+            <button class="btn btn-primary btn-sm" ${h.roomsLeft===0?'disabled style="opacity:.4"':''} onclick="window.open('${h.official}','_blank')">
+              ${h.roomsLeft===0?'已客滿':'立即訂房'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`}).join('');
+}
+function filterHotels(chip, type, value){
+  hotelFilters[type]=value;
+  chip.closest('.flex-gap').querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  renderHotels();
+}
+function submitHotelReview(hid){
+  if(!currentUser){showLogin('login');return;}
+  const input=document.getElementById('hotel-review-'+hid);
+  const text=input?.value.trim();
+  if(!text){alert('請輸入飯店評價內容');return;}
+  hotelReviews[hid]=hotelReviews[hid]||[];
+  const review={user:currentUser.name,text,createdAt:new Date().toISOString()};
+  hotelReviews[hid].push(review);
+  persistHotelReviews();
+  syncToServer('add_hotel_review',{hotelId:hid,review}).catch(()=>{});
+  renderHotels();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FAVORITES
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderFavorites(){
+  const merchBox=document.getElementById('favorite-merch-grid');
+  const hotelBox=document.getElementById('favorite-hotel-grid');
+  const summary=document.getElementById('favorites-summary');
+  if(!merchBox||!hotelBox) return;
+  if(!currentUser){
+    if(summary) summary.innerHTML='';
+    merchBox.innerHTML='<div class="favorite-empty">請先登入後使用收藏功能</div>';
+    hotelBox.innerHTML='<div class="favorite-empty">登入後可收藏飯店與周邊商品</div>';
+    return;
+  }
+  const fav=getUserFavorites();
+  const favMerch=inventory.filter(m=>(fav.merch||[]).includes(m.id));
+  const favHotels=HOTELS.filter(h=>(fav.hotels||[]).includes(h.id));
+  const lowCount=favMerch.filter(m=>m.left>0&&m.left<10).length;
+  if(summary) summary.innerHTML=`
+    <div class="favorite-stat"><strong>${favMerch.length}</strong><span>收藏周邊</span></div>
+    <div class="favorite-stat"><strong>${favHotels.length}</strong><span>收藏飯店</span></div>
+    <div class="favorite-stat"><strong>${lowCount}</strong><span>低庫存提醒</span></div>
+    <div class="favorite-stat"><strong>${FESTIVAL_CONFIGS[currentFestival].title}</strong><span>目前音樂祭</span></div>`;
+  merchBox.innerHTML=favMerch.length?favMerch.map(m=>`
+    <div class="merch-card">
+      <div class="merch-img">${m.emoji}${m.left<10&&m.left>0?`<div class="merch-badge">僅剩 ${m.left}</div>`:''}</div>
+      <div class="merch-body">
+        <div class="merch-tag">${m.tag}</div>
+        <div class="merch-name">${m.name}</div>
+        <div class="merch-price">NT$${m.price.toLocaleString()}</div>
+        <div class="text-sm text-muted" style="margin-bottom:.75rem">庫存 ${m.left}/${m.total}</div>
+        <div class="flex-gap">
+          <button class="btn btn-primary btn-sm" onclick="addToCart(${m.id})">加入購物車</button>
+          <button class="favorite-btn active" onclick="toggleFavorite('merch',${m.id});renderFavorites()">取消收藏</button>
+        </div>
+      </div>
+    </div>`).join(''):'<div class="favorite-empty">尚未收藏周邊商品</div>';
+  hotelBox.innerHTML=favHotels.length?favHotels.map(h=>`
+    <div class="hotel-card">
+      <div class="hotel-img" style="background:linear-gradient(135deg,var(--surface),var(--card2))">${h.emoji}<div class="hotel-km">📍 距會場 ${h.dist}</div></div>
+      <div class="hotel-body">
+        <div class="hotel-name">${h.name}</div>
+        <div class="hotel-stars">${'★'.repeat(h.stars)}${'☆'.repeat(5-h.stars)}</div>
+        <p class="text-sm text-muted" style="margin:.5rem 0">${h.desc}</p>
+        <div class="hotel-actions">
+          <a class="btn btn-primary btn-sm" href="${h.official}" target="_blank" rel="noopener">官網</a>
+          <button class="favorite-btn active" onclick="toggleFavorite('hotels',${h.id});renderFavorites()">取消收藏</button>
+        </div>
+      </div>
+    </div>`).join(''):'<div class="favorite-empty">尚未收藏飯店</div>';
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FOOD
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderFood(){
+  if(location.protocol!=='file:' && !vendorMenuLoadStarted[currentFestival]){
+    vendorMenuLoadStarted[currentFestival]=true;
+    loadSharedVendorMenus().then(ok=>{
+      // 載入失敗就解除旗標，下次進美食頁會自動重試
+      if(ok===false) vendorMenuLoadStarted[currentFestival]=false;
+    });
+  }
+  const grid=document.getElementById('food-grid');
+  grid.innerHTML = VENDORS.map(v=>{
+    const vReviews = reviews[v.id]||[];
+    const avgRating = vReviews.length? (vReviews.reduce((a,r)=>a+r.stars,0)/vReviews.length).toFixed(1) : v.rating;
+    const stars = '★'.repeat(Math.round(avgRating))+'☆'.repeat(5-Math.round(avgRating));
+    const canReview = currentUser!=null;
+    const photo = vendorPhotos[v.id];
+    return `<div class="vendor-card">
+      <div class="vendor-img ${photo?'has-photo':''}" style="background:linear-gradient(135deg,var(--surface),var(--card2))">
+        ${photo?`<img class="vendor-photo" src="${photo}" alt="${v.name} 成品照">`:`<div class="vendor-cover-art">${v.emoji}</div>`}
+      </div>
+      <div class="vendor-body">
+        <div class="vendor-type">${v.type}</div>
+        <div class="vendor-name">${v.name}</div>
+        <div class="stars-display"><span class="stars">${stars}</span><span class="rating-count">${avgRating} (${vReviews.length}則)</span></div>
+        <div class="vendor-desc">${v.desc}</div>
+        <div class="review-section">
+          ${(currentUser?.role==='admin'?vReviews:vReviews.slice(-2)).map((r,ri)=>`<div class="review-item">
+            <div class="review-header"><span class="reviewer">${r.user}</span><span class="review-actions"><span class="review-stars">${'★'.repeat(r.stars)}</span>${currentUser?.role==='admin'?`<button class="btn btn-ghost btn-sm" onclick="deleteReview(${v.id},${vReviews.indexOf(r)})">刪除</button>`:''}</span></div>
+            <div class="review-text">${r.text}</div>
+          </div>`).join('')}
+          ${canReview?`<div class="write-review">
+            <h4>留下你的評價</h4>
+            <div class="star-selector" id="stars-${v.id}" data-vendor="${v.id}">
+              ${[1,2,3,4,5].map(n=>`<span onclick="setStar(${v.id},${n})" ${(starSelected[v.id]||0)>=n?'class="active"':''}>★</span>`).join('')}
+            </div>
+            <textarea class="review-input" id="review-text-${v.id}" rows="2" placeholder="分享你的用餐心得..."></textarea>
+            <button class="btn btn-primary btn-sm" style="margin-top:.5rem" onclick="submitReview(${v.id})">送出評價</button>
+          </div>`:`<div style="font-size:.78rem;color:var(--muted);text-align:center;padding:.5rem">請登入後留下評價</div>`}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const shopPanel = document.getElementById('shopper-panel');
+  if(shopPanel){
+    shopPanel.style.display = currentUser?.role==='shopper'?'block':'none';
+    const select=document.getElementById('shopper-vendor-select');
+    if(select){
+      const savedKey = getShopperSelectedVendorKey();
+      select.innerHTML=VENDORS.map((v,i)=>`<option value="${getVendorEditKey(v,i)}">${v.name}</option>`).join('');
+      if([...select.options].some(opt=>opt.value===savedKey)) select.value = savedKey;
+      select.onchange=()=>handleShopperVendorSelect();
+      populateShopperVendorForm();
+    }
+  }
+}
+function getVendorEditKey(v,index){
+  return getVendorServerKey(v,index);
+}
+function getShopperSelectionStore(){
+  db.shopperSelectedVendorByFestival=db.shopperSelectedVendorByFestival||{};
+  return db.shopperSelectedVendorByFestival;
+}
+function getShopperSelectedVendorKey(){
+  const store=getShopperSelectionStore();
+  const fallback=VENDORS[0]?getVendorEditKey(VENDORS[0],0):'';
+  return store[currentFestival]||fallback;
+}
+function getShopperSelectedVendor(){
+  const select=document.getElementById('shopper-vendor-select');
+  if(select){
+    const index=select.selectedIndex;
+    if(index>=0&&VENDORS[index]) return VENDORS[index];
+  }
+  const selectedKey=getShopperSelectedVendorKey();
+  const match=VENDORS.find((v,i)=>getVendorEditKey(v,i)===selectedKey);
+  return match||VENDORS[0]||null;
+}
+function handleShopperVendorSelect(){
+  const select=document.getElementById('shopper-vendor-select');
+  if(select){
+    const store=getShopperSelectionStore();
+    store[currentFestival]=select.value;
+    saveDB();
+  }
+  populateShopperVendorForm();
+}
+function populateShopperVendorForm(){
+  if(currentUser?.role!=='shopper') return;
+  const vendor=getShopperSelectedVendor();
+  if(!vendor) return;
+  const nameInput=document.getElementById('shopper-vendor-name');
+  const typeInput=document.getElementById('shopper-vendor-type');
+  const descInput=document.getElementById('shopper-vendor-desc');
+  const preview=document.getElementById('shopper-photo-preview');
+  if(nameInput) nameInput.value=vendor.name||'';
+  if(typeInput) typeInput.value=vendor.type||'';
+  if(descInput) descInput.value=vendor.desc||'';
+  if(preview){
+    const src=vendorPhotos[vendor.id];
+    preview.src=src||'';
+    preview.style.display=src?'block':'none';
+  }
+}
+function saveShopperVendorInfo(){
+  if(currentUser?.role!=='shopper'){alert('請以店家身分登入後修改攤位資訊');return;}
+  const vendor=getShopperSelectedVendor();
+  if(!vendor){alert('找不到要更新的攤位');return;}
+  const name=document.getElementById('shopper-vendor-name')?.value.trim()||'';
+  const type=document.getElementById('shopper-vendor-type')?.value.trim()||'';
+  const desc=document.getElementById('shopper-vendor-desc')?.value.trim()||'';
+  if(!name||!type||!desc){alert('請填寫攤位名稱、食物類型與簡介');return;}
+  vendor.name=name;
+  vendor.type=type;
+  vendor.desc=desc;
+  const store=getShopperSelectionStore();
+  const vendorIndex=VENDORS.indexOf(vendor);
+  store[currentFestival]=getVendorEditKey(vendor,vendorIndex);
+  persistAdminContent();
+  syncVendorMenuToServer(vendor).then(res=>{
+    const status=document.getElementById('shopper-save-status');
+    if(status && res?.ok) status.textContent='已儲存，其他使用者重新進入網站也會看到更新。';
+  }).catch(()=>{
+    const status=document.getElementById('shopper-save-status');
+    if(status) status.textContent='已先儲存在本機；請確認網站是用 PHP 網址開啟才會同步到資料庫。';
+  });
+  renderFood();
+  const status=document.getElementById('shopper-save-status');
+  if(status) status.textContent='已儲存，攤位卡片已更新。';
+}
+function optimizeVendorImage(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('圖片讀取失敗'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('圖片載入失敗'));
+      img.onload=()=>{
+        const maxSize=800;
+        const scale=Math.min(1,maxSize/Math.max(img.width,img.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.width*scale));
+        canvas.height=Math.max(1,Math.round(img.height*scale));
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg',0.6));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function handleVendorPhotoUpload(event){
+  if(currentUser?.role!=='shopper'){alert('請以店家身分登入後上傳照片');return;}
+  const file=event.target.files&&event.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){alert('請選擇圖片檔');return;}
+  optimizeVendorImage(file).then(dataUrl=>{
+    const vendor=getShopperSelectedVendor();
+    if(!vendor){alert('找不到要更新照片的攤位');return;}
+    const store=getShopperSelectionStore();
+    const vendorIndex=VENDORS.indexOf(vendor);
+    store[currentFestival]=getVendorEditKey(vendor,vendorIndex);
+    vendorPhotos[vendor.id]=dataUrl;
+    persistVendorPhotos();
+    syncVendorMenuToServer(vendor,dataUrl).catch(()=>{});
+    renderFood();
+    alert('照片已上傳並顯示在美食卡片。');
+  }).catch(()=>alert('圖片處理失敗，請換一張圖片再試一次。'));
+}
+function setStar(vid, n){
+  starSelected[vid]=n;
+  const sel=document.getElementById('stars-'+vid);
+  if(!sel) return;
+  sel.querySelectorAll('span').forEach((s,i)=>{
+    s.classList.toggle('active',i<n);
+  });
+}
+function submitReview(vid){
+  if(!currentUser){alert('請先登入');return;}
+  const stars = starSelected[vid]||0;
+  if(!stars){alert('請選擇星數！');return;}
+  const text = document.getElementById('review-text-'+vid).value.trim();
+  if(!text){alert('請填寫評價內容！');return;}
+  reviews[vid] = reviews[vid]||[];
+  const review={user:currentUser.name,stars,text,createdAt:new Date().toISOString(),festival:currentFestival};
+  reviews[vid].push(review);
+  persistReviews();
+  syncToServer('add_review',{festival:currentFestival,vendorId:vid,review}).catch(()=>{});
+  renderFood();
+}
+function deleteReview(vid,index){
+  if(currentUser?.role!=='admin') return;
+  reviews[vid].splice(index,1);
+  persistReviews();
+  renderFood();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FORUM
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+const CAT_META = {
+  carpool:{label:'共乘揪車',cls:'cat-carpool',icon:'🚗'},
+  ticket:{label:'票券交換',cls:'cat-ticket',icon:'🎫'},
+  review:{label:'心得討論',cls:'cat-review',icon:'⭐'},
+  team:{label:'揪團找飯友',cls:'cat-team',icon:'🤝'},
+};
+function timeAgo(isoOrLabel){
+  if(!isoOrLabel || !String(isoOrLabel).includes('T')) return isoOrLabel || '';
+  const diff=Math.max(0,Date.now()-new Date(isoOrLabel).getTime());
+  const min=Math.floor(diff/60000);
+  if(min<1) return '剛剛';
+  if(min<60) return `${min}分鐘前`;
+  const hr=Math.floor(min/60);
+  if(hr<24) return `${hr}小時前`;
+  const day=Math.floor(hr/24);
+  if(day<7) return `${day}天前`;
+  return new Date(isoOrLabel).toLocaleString('zh-TW');
+}
+function renderForum(){
+  const list=document.getElementById('forum-list');
+  const detail=document.getElementById('post-detail');
+  detail.classList.remove('show');
+  list.style.display='flex';
+  const filtered=currentForum==='all'?forumPosts:forumPosts.filter(p=>p.cat===currentForum);
+  list.innerHTML=filtered.map(p=>{
+    const cm=CAT_META[p.cat];
+    const replyCount=(p.comments||[]).length;
+    return `<div class="post-item" onclick="viewPost(${p.id})">
+      <div class="post-avatar">${p.avatar}</div>
+      <div class="post-main">
+        <div class="post-title">${p.title}</div>
+        <div class="post-meta">
+          <span>${p.author}</span>
+          <span>${timeAgo(p.createdAt||p.time)}</span>
+          <span class="post-cat-badge ${cm.cls}">${cm.icon} ${cm.label}</span>
+        </div>
+      </div>
+      <div class="post-stats"><span>💬 ${replyCount}</span></div>
+    </div>`;
+  }).join('');
+  if(!list.innerHTML) list.innerHTML='<div class="empty-state" style="padding:3rem;color:var(--muted)">此分類目前沒有文章</div>';
+}
+function filterForum(chip, cat){
+  document.querySelectorAll('.forum-cats .cat-chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  currentForum=cat;
+  renderForum();
+}
+function viewPost(id){
+  const p=forumPosts.find(x=>x.id===id);
+  if(!p) return;
+  const cm=CAT_META[p.cat];
+  const detail=document.getElementById('post-detail');
+  const list=document.getElementById('forum-list');
+  list.style.display='none';
+  detail.classList.add('show');
+  detail.innerHTML=`
+    <button class="btn btn-ghost btn-sm" style="margin-bottom:1.25rem" onclick="backToForum()">← 返回列表</button>
+    <div class="post-full">
+      <span class="post-cat-badge ${cm.cls}" style="display:inline-block;margin-bottom:.75rem">${cm.icon} ${cm.label}</span>
+      <div class="post-full-title">${p.title}</div>
+      <div class="post-full-meta"><span>✍️ ${p.author}</span><span>🕐 ${timeAgo(p.createdAt||p.time)}</span></div>
+      <div class="post-full-body">${p.body}</div>
+    </div>
+    <div class="comments-section">
+      <h3>💬 ${(p.comments||[]).length} 則留言</h3>
+      ${(p.comments||[]).map((c,i)=>`
+        <div class="comment-item">
+          <div class="comment-avatar">${c.avatar||'留'}</div>
+          <div class="comment-body">
+            <div class="comment-meta">${c.user} · ${timeAgo(c.createdAt||c.time)}</div>
+            <p>${c.text}</p>
+          </div>
+        </div>`).join('')}
+      ${currentUser?`
+        <div style="margin-top:1.25rem">
+          <textarea class="form-input form-textarea" id="comment-input" style="min-height:70px" placeholder="留下你的回應..."></textarea>
+          <button class="btn btn-primary btn-sm" style="margin-top:.5rem" onclick="submitComment()">送出回覆</button>
+        </div>`:`<div style="text-align:center;padding:1rem;color:var(--muted);font-size:.85rem">請登入後回覆留言</div>`}
+    </div>`;
+  currentForumPost=p;
+}
+function backToForum(){
+  document.getElementById('post-detail').classList.remove('show');
+  document.getElementById('forum-list').style.display='flex';
+  currentForumPost=null;
+}
+function submitComment(){
+  const text=document.getElementById('comment-input').value.trim();
+  if(!text){alert('請輸入回覆內容');return;}
+  if(currentForumPost){
+    currentForumPost.comments=currentForumPost.comments||[];
+    currentForumPost.comments.push({id:Date.now(),user:currentUser.name,avatar:currentUser.name[0],text,createdAt:new Date().toISOString()});
+    currentForumPost.replies=currentForumPost.comments.length;
+    persistForum();
+    syncToServer('add_comment',{postId:currentForumPost.id,comment:currentForumPost.comments[currentForumPost.comments.length-1]}).catch(()=>{});
+    viewPost(currentForumPost.id);
+  }
+  alert('回覆已送出！');
+}
+function openNewPost(){
+  if(!currentUser){showLogin('login');return;}
+  document.getElementById('modal-post').classList.add('show');
+}
+function submitPost(){
+  const cat=document.getElementById('post-cat').value;
+  const title=document.getElementById('post-title').value.trim();
+  const body=document.getElementById('post-body').value.trim();
+  if(!title||!body){alert('請填寫標題和內容！');return;}
+  const newPost={id:Date.now(),cat,title,author:currentUser.name,avatar:currentUser.name[0],time:'',createdAt:new Date().toISOString(),replies:0,body,comments:[]};
+  forumPosts.unshift(newPost);
+  persistForum();
+  syncToServer('add_post',{post:newPost}).catch(()=>{});
+  closeModal('modal-post');
+  document.getElementById('post-title').value='';
+  document.getElementById('post-body').value='';
+  renderForum();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// DASHBOARD
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+function renderDashboard(){
+  if(!currentUser){goto('home');return;}
+  const r=currentUser.role;
+  document.getElementById('dash-welcome').textContent=`歡迎回來，${currentUser.name}！`;
+  document.getElementById('dash-role').textContent=`身分：${r==='user'?'🎧 樂迷 User':r==='shopper'?'🏪 店家 Shopper':'⚙️ 管理員 Admin'}`;
+  const cards=document.getElementById('dash-cards');
+  const content=document.getElementById('dash-content');
+  if(r==='user'){
+    cards.innerHTML=`
+      <div class="dash-card"><div class="dash-card-n">${selectedBands.size}</div><div class="dash-card-l">已選樂團</div></div>
+      <div class="dash-card"><div class="dash-card-n">${forumPosts.filter(p=>p.author===currentUser.name).length}</div><div class="dash-card-l">我的發文</div></div>
+      <div class="dash-card"><div class="dash-card-n">0</div><div class="dash-card-l">收藏飯店</div></div>`;
+    content.innerHTML=`<div class="section-title" style="font-size:1.5rem">快速功能</div>
+      <div class="features-grid" style="margin-top:1rem">
+        <div class="feature-card" onclick="goto('schedule')"><div class="feature-icon">🎵</div><h3>我的時刻表</h3><p>查看與編輯你的演出行程</p></div>
+        <div class="feature-card" onclick="goto('forum')"><div class="feature-icon">💬</div><h3>交流佈告欄</h3><p>揪車、討論、找隊友</p></div>
+        <div class="feature-card" onclick="goto('hotels')"><div class="feature-icon">🏨</div><h3>飯店預訂</h3><p>查看附近住宿</p></div>
+      </div>`;
+  } else if(r==='shopper'){
+    cards.innerHTML=`
+      <div class="dash-card"><div class="dash-card-n">1</div><div class="dash-card-l">我的攤位</div></div>
+      <div class="dash-card"><div class="dash-card-n">${Object.values(reviews).flat().length}</div><div class="dash-card-l">顧客評價</div></div>
+      <div class="dash-card"><div class="dash-card-n">4.6</div><div class="dash-card-l">平均評分</div></div>`;
+    content.innerHTML=`<div class="section-title" style="font-size:1.5rem">攤位管理</div>
+      <div class="route-card" style="margin-top:1rem">
+        <div class="fw7" style="margin-bottom:.75rem">最新評論</div>
+        ${VENDORS[0].reviews.map(r=>`<div class="review-item"><div class="review-header"><span class="reviewer">${r.user}</span><span class="review-stars">${'★'.repeat(r.stars)}</span></div><div class="review-text">${r.text}</div></div>`).join('')}
+      </div>
+      <button class="btn btn-primary mt2" onclick="goto('food')">前往管理攤位</button>`;
+  } else {
+    // Admin
+    cards.innerHTML=`
+      <div class="dash-card"><div class="dash-card-n">${MERCH.length}</div><div class="dash-card-l">商品項目</div></div>
+      <div class="dash-card"><div class="dash-card-n">${HOTELS.length}</div><div class="dash-card-l">合作飯店</div></div>
+      <div class="dash-card"><div class="dash-card-n">${VENDORS.length}</div><div class="dash-card-l">攤販數量</div></div>
+      <div class="dash-card"><div class="dash-card-n">${forumPosts.length}</div><div class="dash-card-l">論壇文章</div></div>
+      <div class="dash-card"><div class="dash-card-n">${(db.users||[]).length}</div><div class="dash-card-l">註冊使用者</div></div>`;
+    content.innerHTML=`
+      <div class="admin-actions" style="margin-bottom:1.5rem">
+        <button class="btn btn-primary" onclick="location.href='admin_stats.php'">📊 後台數據</button>
+      </div>
+      <div class="section-title" style="font-size:1.5rem">📦 周邊庫存管理</div>
+      <div style="overflow-x:auto;margin-top:1rem">
+        <table class="admin-table">
+          <thead><tr><th>商品名稱</th><th>現有庫存</th><th>總量</th><th>狀態</th><th>調整庫存</th></tr></thead>
+          <tbody>
+            ${inventory.map(m=>{
+              const pct=m.left/m.total;
+              const status=m.left===0?'sold':pct<0.2?'low':'ok';
+              return `<tr>
+                <td>${m.emoji} ${m.name}</td>
+                <td class="font-mono">${m.left}</td>
+                <td class="font-mono text-muted">${m.total}</td>
+                <td><span class="status-badge ${status==='ok'?'status-ok':status==='low'?'status-low':'status-sold'}">${status==='ok'?'✓ 充足':status==='low'?'⚠ 偏低':'✕ 完售'}</span></td>
+                <td><input type="number" class="qty-input" value="${m.left}" min="0" max="${m.total}" onchange="updateStock(${m.id},this.value)"></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="admin-actions">
+        <button class="btn btn-primary btn-sm" onclick="saveStockSettings()">儲存庫存設定</button>
+        <button class="btn btn-ghost btn-sm" onclick="renderDashboard()">重新整理</button>
+      </div>
+      <div class="section-title mt4" style="font-size:1.5rem;margin-top:2rem">📋 論壇文章審核</div>
+      <div style="overflow-x:auto;margin-top:1rem">
+        <table class="admin-table">
+          <thead><tr><th>標題</th><th>作者</th><th>分類</th><th>時間</th><th>操作</th></tr></thead>
+          <tbody>
+            ${forumPosts.slice(0,5).map(p=>{const cm=CAT_META[p.cat];return`<tr>
+              <td>${p.title}</td><td>${p.author}</td>
+              <td><span class="post-cat-badge ${cm.cls}">${cm.icon} ${cm.label}</span></td>
+              <td class="text-muted text-sm">${timeAgo(p.createdAt||p.time)}</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="deletePost(${p.id})">刪除</button></td>
+            </tr>`}).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${renderAdminBackend()}`;
+  }
+}
+function renderAdminBackend(){
+  const dayOptions=Object.entries(SCHEDULE_DAYS).map(([key,day])=>`<option value="${key}">${day.label}</option>`).join('');
+  const stageOptions=getStagesForDay(currentScheduleDay).map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+  const currentDayBands=(SCHEDULE_DAYS[currentScheduleDay]?.bands||[]).slice().sort((a,b)=>a.startMin-b.startMin);
+  const transport=db.adminTransport||{};
+  return `
+    <div class="admin-section">
+      <div class="section-title" style="font-size:1.5rem">🎛 Admin 後台資料管理</div>
+      <div class="notice"><span class="notice-icon">⚙️</span><span>這裡的修改會立即存到網站資料庫物件，刷新後仍會保留；上線接 PHP/MySQL 後可由 api.php 同步到資料庫。</span></div>
+    </div>
+
+    <div class="admin-section route-card">
+      <div class="section-title" style="font-size:1.25rem">🎵 行程表管理</div>
+      <div class="admin-grid">
+        <div class="form-group"><label class="form-label">日期</label><select class="form-input form-select" id="admin-sched-day" onchange="adminChangeScheduleDay(this.value)">${dayOptions}</select></div>
+        <div class="form-group"><label class="form-label">舞台</label><select class="form-input form-select" id="admin-sched-stage">${stageOptions}</select></div>
+        <div class="form-group"><label class="form-label">演出名稱</label><input class="form-input" id="admin-band-name" placeholder="輸入樂團 / DJ / 活動"></div>
+        <div class="form-group"><label class="form-label">開始</label><input class="form-input" id="admin-band-start" value="13:00" placeholder="13:00"></div>
+        <div class="form-group"><label class="form-label">結束</label><input class="form-input" id="admin-band-end" value="13:40" placeholder="13:40"></div>
+        <div class="form-group"><label class="form-label">備註</label><input class="form-input" id="admin-band-note" placeholder="TW / JP / DJ"></div>
+      </div>
+      <button class="btn btn-primary btn-sm mt2" onclick="adminAddPerformance()">新增到行程表</button>
+      <div class="admin-mini-list">
+        ${currentDayBands.map(b=>`<div class="admin-mini-row"><div><strong>${b.name}</strong><div class="text-sm text-muted">${minToTime(b.startMin)} - ${minToTime(b.endMin)} / ${getStagesForDay(currentScheduleDay)[b.stage]?.name||'舞台'}</div></div><div class="text-muted text-sm">${b.note||''}</div><button class="btn btn-ghost btn-sm" onclick="adminDeletePerformance('${currentScheduleDay}','${b.id}')">刪除</button></div>`).join('')||'<div class="empty-state">此日期尚無演出</div>'}
+      </div>
+    </div>
+
+    <div class="admin-section route-card">
+      <div class="section-title" style="font-size:1.25rem">🚌 交通資訊管理</div>
+      <div class="admin-grid">
+        ${renderAdminMapUpload('mapShuttle','大港祭接駁車圖',transport.mapShuttle||'圖十.jpg')}
+        ${renderAdminMapUpload('mapTransit','大港祭大眾運輸圖',transport.mapTransit||'圖十二.jpg')}
+        ${renderAdminMapUpload('mapDrive','大港祭停車圖',transport.mapDrive||'圖十一.jpg')}
+        ${renderAdminMapUpload('mapTaiwanShuttle','台灣祭接駁車圖',transport.mapTaiwanShuttle||'圖十四.png')}
+        ${renderAdminMapUpload('mapTaiwanDrive','台灣祭停車圖',transport.mapTaiwanDrive||'圖十三.jpg')}
+      </div>
+      <button class="btn btn-primary btn-sm mt2" onclick="adminSaveTransport()">儲存交通資訊</button>
+    </div>
+
+    <div class="admin-section route-card">
+      <div class="section-title" style="font-size:1.25rem">🏨 飯店管理</div>
+      <div class="admin-grid">
+        <input class="form-input" id="admin-hotel-name-new" placeholder="飯店名稱">
+        <select class="form-input form-select" id="admin-hotel-city-new"><option value="kaohsiung">高雄</option><option value="pingtung">屏東</option></select>
+        <select class="form-input form-select" id="admin-hotel-tier-new"><option value="luxury">高價</option><option value="mid">中價位</option><option value="budget">經濟</option></select>
+        <input class="form-input" id="admin-hotel-url-new" placeholder="官網網址">
+        <input class="form-input" id="admin-hotel-price-new" type="number" placeholder="價格">
+        <input class="form-input" id="admin-hotel-rooms-new" type="number" placeholder="剩餘房數">
+        <input class="form-input" id="admin-hotel-desc-new" placeholder="描述">
+      </div>
+      <button class="btn btn-primary btn-sm mt2" onclick="adminAddHotel()">新增飯店</button>
+      <div class="admin-mini-list">
+        ${HOTELS.map(h=>`<div class="admin-mini-row"><div><input class="form-input" id="admin-hotel-name-${h.id}" value="${escapeHtml(h.name)}"><input class="form-input mt1" id="admin-hotel-url-${h.id}" value="${escapeHtml(h.official)}"></div><div><input class="qty-input" id="admin-hotel-price-${h.id}" value="${h.price}"><input class="qty-input mt1" id="admin-hotel-rooms-${h.id}" value="${h.roomsLeft}"></div><div class="flex-gap"><button class="btn btn-primary btn-sm" onclick="adminSaveHotel(${h.id})">儲存</button><button class="btn btn-ghost btn-sm" onclick="adminDeleteHotel(${h.id})">刪除</button></div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="admin-section route-card">
+      <div class="section-title" style="font-size:1.25rem">🍜 美食市集管理</div>
+      <div class="admin-grid">
+        <input class="form-input" id="admin-vendor-name-new" placeholder="攤位名稱">
+        <input class="form-input" id="admin-vendor-type-new" placeholder="分類 / 音樂祭標籤">
+        <input class="form-input" id="admin-vendor-emoji-new" placeholder="封面圖示">
+        <input class="form-input" id="admin-vendor-desc-new" placeholder="攤位描述">
+      </div>
+      <button class="btn btn-primary btn-sm mt2" onclick="adminAddVendor()">新增攤位</button>
+      <div class="admin-mini-list">
+        ${VENDORS.map(v=>`<div class="admin-mini-row"><div><input class="form-input" id="admin-vendor-name-${v.id}" value="${escapeHtml(v.name)}"><input class="form-input mt1" id="admin-vendor-desc-${v.id}" value="${escapeHtml(v.desc)}"></div><div><input class="form-input" id="admin-vendor-type-${v.id}" value="${escapeHtml(v.type)}"><input class="qty-input mt1" id="admin-vendor-emoji-${v.id}" value="${escapeHtml(v.emoji)}"></div><div class="flex-gap"><button class="btn btn-primary btn-sm" onclick="adminSaveVendor(${v.id})">儲存</button><button class="btn btn-ghost btn-sm" onclick="adminDeleteVendor(${v.id})">刪除</button></div></div>`).join('')}
+      </div>
+    </div>`;
+}
+function renderAdminMapUpload(key,label,src){
+  return `<div class="form-group">
+    <label class="form-label">${label}</label>
+    <img class="map-img theme-map" src="${src}" alt="${label}" style="max-height:150px;margin:.35rem 0 .65rem">
+    <label class="shopper-upload" for="admin-${key}">上傳圖片</label>
+    <input id="admin-${key}" type="file" accept="image/*" style="display:none" onchange="adminUploadTransportMap('${key}',this)">
+  </div>`;
+}
+function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch]));
+}
+function parseAdminTime(value){
+  const [h,m]=String(value||'').split(':').map(Number);
+  if(Number.isNaN(h)||Number.isNaN(m)) return null;
+  return (h-12)*60+m;
+}
+function adminChangeScheduleDay(day){
+  if(SCHEDULE_DAYS[day]) currentScheduleDay=day;
+  BANDS=SCHEDULE_DAYS[currentScheduleDay].bands;
+  STAGES=getStagesForDay(currentScheduleDay);
+  db.scheduleDay=currentScheduleDay;
+  saveDB();
+  renderDashboard();
+}
+function adminAddPerformance(){
+  const day=document.getElementById('admin-sched-day').value;
+  const name=document.getElementById('admin-band-name').value.trim();
+  const stage=parseInt(document.getElementById('admin-sched-stage').value)||0;
+  const startMin=parseAdminTime(document.getElementById('admin-band-start').value);
+  const endMin=parseAdminTime(document.getElementById('admin-band-end').value);
+  const note=document.getElementById('admin-band-note').value.trim();
+  if(!name||startMin===null||endMin===null||endMin<=startMin){alert('請填寫正確的演出名稱與時間');return;}
+  SCHEDULE_DAYS[day].bands.push({id:'admin-'+Date.now(),name,stage,startMin,endMin,note});
+  currentScheduleDay=day;BANDS=SCHEDULE_DAYS[day].bands;STAGES=getStagesForDay(day);
+  persistAdminContent();
+  renderDashboard();
+  if(document.getElementById('page-schedule').classList.contains('active')) renderSchedule();
+}
+function adminDeletePerformance(day,id){
+  SCHEDULE_DAYS[day].bands=SCHEDULE_DAYS[day].bands.filter(b=>String(b.id)!==String(id));
+  BANDS=SCHEDULE_DAYS[currentScheduleDay].bands;
+  persistAdminContent();
+  renderDashboard();
+}
+function adminSaveTransport(){
+  db.adminTransport=db.adminTransport||{};
+  persistAdminContent();
+  refreshFestivalUi();
+  alert('交通資訊已儲存');
+}
+function adminUploadTransportMap(key,input){
+  const file=input.files&&input.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){alert('請上傳圖片檔');return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    db.adminTransport=db.adminTransport||{};
+    db.adminTransport[key]=reader.result;
+    persistAdminContent();
+    refreshFestivalUi();
+    renderDashboard();
+  };
+  reader.readAsDataURL(file);
+}
+function adminAddHotel(){
+  const name=document.getElementById('admin-hotel-name-new').value.trim();
+  const official=document.getElementById('admin-hotel-url-new').value.trim();
+  if(!name||!official){alert('請填飯店名稱與官網');return;}
+  HOTELS.push({id:Date.now(),name,official,city:document.getElementById('admin-hotel-city-new').value,tier:document.getElementById('admin-hotel-tier-new').value,stars:3,emoji:'🏨',dist:'待補',price:parseInt(document.getElementById('admin-hotel-price-new').value)||2500,roomsLeft:parseInt(document.getElementById('admin-hotel-rooms-new').value)||5,desc:document.getElementById('admin-hotel-desc-new').value.trim()||'管理員新增飯店',rating:4.3,reviews:0,reviewSamples:['管理員新增資料，待補評價。']});
+  persistAdminContent();renderHotels('all');renderDashboard();
+}
+function adminSaveHotel(id){
+  const h=HOTELS.find(x=>x.id===id); if(!h) return;
+  h.name=document.getElementById(`admin-hotel-name-${id}`).value.trim()||h.name;
+  h.official=document.getElementById(`admin-hotel-url-${id}`).value.trim()||h.official;
+  h.price=parseInt(document.getElementById(`admin-hotel-price-${id}`).value)||h.price;
+  h.roomsLeft=parseInt(document.getElementById(`admin-hotel-rooms-${id}`).value)||0;
+  persistAdminContent();renderHotels('all');renderDashboard();
+}
+function adminDeleteHotel(id){
+  HOTELS=HOTELS.filter(h=>h.id!==id);
+  persistAdminContent();renderHotels('all');renderDashboard();
+}
+function adminAddVendor(){
+  const name=document.getElementById('admin-vendor-name-new').value.trim();
+  if(!name){alert('請填攤位名稱');return;}
+  VENDORS.push({id:Date.now(),name,type:document.getElementById('admin-vendor-type-new').value.trim()||'管理員新增',emoji:document.getElementById('admin-vendor-emoji-new').value.trim()||'🍽️',rating:4.5,reviews:[],desc:document.getElementById('admin-vendor-desc-new').value.trim()||'管理員新增攤位'});
+  persistAdminContent();renderFood();renderDashboard();
+}
+function adminSaveVendor(id){
+  const v=VENDORS.find(x=>x.id===id); if(!v) return;
+  v.name=document.getElementById(`admin-vendor-name-${id}`).value.trim()||v.name;
+  v.desc=document.getElementById(`admin-vendor-desc-${id}`).value.trim()||v.desc;
+  v.type=document.getElementById(`admin-vendor-type-${id}`).value.trim()||v.type;
+  v.emoji=document.getElementById(`admin-vendor-emoji-${id}`).value.trim()||v.emoji;
+  persistAdminContent();renderFood();renderDashboard();
+}
+function adminDeleteVendor(id){
+  VENDORS=VENDORS.filter(v=>v.id!==id);
+  persistAdminContent();renderFood();renderDashboard();
+}
+function updateStock(id,val){
+  const m=inventory.find(x=>x.id===id);
+  if(m) m.left=Math.max(0,Math.min(m.total,parseInt(val)||0));
+}
+function saveStockSettings(){
+  persistInventory();
+  notifyAllLowStockFavorites();
+  renderMerch();
+  renderDashboard();
+  alert('庫存設定已儲存');
+}
+function deletePost(id){
+  if(currentUser?.role!=='admin') return;
+  forumPosts=forumPosts.filter(p=>p.id!==id);
+  persistForum();
+  renderDashboard();
+  if(document.getElementById('page-forum').classList.contains('active')) renderForum();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AUTH
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+function showLogin(mode){
+  loginMode=mode;
+  document.getElementById('login-title').textContent=mode==='register'?'建立帳號':'登入帳號';
+  document.getElementById('login-desc').textContent=mode==='register'?'選擇角色並填寫資料':'選擇角色並輸入帳號密碼';
+  document.getElementById('profile-extra-group').style.display=mode==='register'?'grid':'none';
+  document.querySelector('#modal-login .btn-primary').textContent=mode==='register'?'註冊':'登入';
+  document.getElementById('modal-login').classList.add('show');
+}
+function selectRole(el, role){
+  document.querySelectorAll('.role-opt').forEach(r=>r.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRole=role;
+}
+function doLogin(){
+  const name=document.getElementById('login-user').value.trim();
+  const pass=document.getElementById('login-pass').value.trim();
+  if(!name){alert('請輸入帳號');return;}
+  if(!pass){alert('請輸入密碼');return;}
+  const gender=document.getElementById('login-gender').value;
+  const ageGroup=document.getElementById('login-age').value;
+  const existingUser=db.users.find(u=>u.name===name);
+
+  if(loginMode==='register'){
+    // 註冊：帳號不可重複
+    if(existingUser){alert('此帳號已被註冊，請直接登入，或換一個帳號名稱。');return;}
+    if(!gender){alert('註冊請選擇性別，方便後台統計使用者組成。');return;}
+    if(!ageGroup){alert('註冊請選擇年齡區間，方便後台統計使用者組成。');return;}
+    const accountKey=`user-${Date.now()}`;
+    currentUser={name, accountKey, role:selectedRole, gender, ageGroup, password:pass, id:Date.now(), createdAt:new Date().toISOString()};
+    db.users.push({...currentUser});
+    saveDB();
+    syncToServer('register_user',{user:currentUser}).catch(()=>{});
+    closeModal('modal-login');
+    updateNav();
+    setTimeout(()=>alert('註冊成功！已為你登入。'),100);
+    if(selectedRole==='admin'||selectedRole==='shopper') goto('dashboard');
+    return;
+  }
+
+  // 登入：帳號必須已註冊
+  if(!existingUser){alert('查無此帳號，請先註冊。');return;}
+  // 密碼驗證（舊帳號若沒存密碼則略過檢查，避免擋住既有使用者）
+  if(existingUser.password!==undefined && existingUser.password!==pass){alert('密碼錯誤，請重新輸入。');return;}
+  currentUser={...existingUser, role:selectedRole};
+  closeModal('modal-login');
+  updateNav();
+  const roles={user:'🎧 樂迷 User',shopper:'🏪 店家 Shopper',admin:'⚙️ 管理員 Admin'};
+  setTimeout(()=>alert(`歡迎回來！已以「${roles[selectedRole]}」身分登入`),100);
+  if(selectedRole==='admin'||selectedRole==='shopper') goto('dashboard');
+}
+function doLogout(){
+  currentUser=null;
+  updateNav();
+  goto('home');
+}
+function updateNav(){
+  const nav=document.getElementById('nav-right');
+  if(currentUser){
+    const roles={user:'樂迷',shopper:'店家',admin:'管理員'};
+    nav.innerHTML=`
+      <div class="user-badge" onclick="goto('dashboard')">
+        <div class="role-dot"></div>
+        <span>${currentUser.name}</span>
+        <span class="text-muted text-sm">${roles[currentUser.role]}</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">登出</button>`;
+  } else {
+    nav.innerHTML=`
+      <button class="btn btn-ghost btn-sm" onclick="showLogin('register')">註冊</button>
+      <button class="btn btn-primary btn-sm" onclick="showLogin('login')">登入</button>`;
+  }
+  updateCartCount();
+}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+
+// Close modals on backdrop click
+document.getElementById('modal-login').addEventListener('click',function(e){if(e.target===this)closeModal('modal-login')});
+document.getElementById('modal-post').addEventListener('click',function(e){if(e.target===this)closeModal('modal-post')});
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// INIT
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Animate feature cards on scroll
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity=1;e.target.style.transform='translateY(0)'}});
+},{threshold:.1});
+document.querySelectorAll('.feature-card').forEach((c,i)=>{
+  c.style.opacity=0;c.style.transform='translateY(20px)';
+  c.style.transition=`opacity .5s ${i*.07}s, transform .5s ${i*.07}s, border-color .25s, box-shadow .25s`;
+  observer.observe(c);
+});
+refreshFestivalUi();
+updateCartCount();
+</script>
+</body>
+</html>
+
+
+

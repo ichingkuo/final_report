@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620">
+  <rect width="1180" height="620" fill="#07070F"/>
+  <rect x="36" y="36" width="1108" height="548" rx="24" fill="#0F0F1C" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/>
+  <text x="70" y="96" fill="#F0F0FF" font-family="Noto Sans TC,Arial" font-size="36" font-weight="900">捷運與輕軌到會場</text>
+  <text x="70" y="130" fill="#7070A0" font-family="Noto Sans TC,Arial" font-size="18">捷運 O2 鹽埕埔、輕軌 C12 駁二大義、C13 駁二蓬萊，皆可步行抵達會場。</text>
+  <path d="M120 170 H990" stroke="#F97316" stroke-width="14" stroke-linecap="round"/>
+  <path d="M210 470 C320 410 420 420 510 350 S720 250 940 230" stroke="#22D3A0" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M770 160 V500" stroke="#00D4FF" stroke-width="10" stroke-linecap="round" stroke-dasharray="18 14"/>
+  <g font-family="Noto Sans TC,Arial" font-weight="800">
+    <circle cx="290" cy="170" r="34" fill="#F97316"/><text x="252" y="235" fill="#F0F0FF" font-size="22">O2 鹽埕埔</text><text x="260" y="262" fill="#7070A0" font-size="16">捷運橘線</text>
+    <circle cx="610" cy="300" r="34" fill="#22D3A0"/><text x="552" y="365" fill="#F0F0FF" font-size="22">C12 駁二大義</text><text x="564" y="392" fill="#7070A0" font-size="16">輕軌站</text>
+    <circle cx="850" cy="238" r="34" fill="#22D3A0"/><text x="792" y="303" fill="#F0F0FF" font-size="22">C13 駁二蓬萊</text><text x="814" y="330" fill="#7070A0" font-size="16">輕軌站</text>
+    <rect x="775" y="390" width="160" height="84" rx="14" fill="#FF2D78"/><text x="815" y="426" fill="#fff" font-size="24">會場</text><text x="803" y="456" fill="#fff" font-size="18">蓬萊港區</text>
+  </g>
+</svg>
